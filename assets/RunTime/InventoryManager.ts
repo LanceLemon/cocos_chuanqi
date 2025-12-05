@@ -3,25 +3,29 @@ import {
     _decorator,
     Component,
     Node,
-    sp,
     Sprite,
-    resources,
     SpriteFrame,
     UITransform,
-    Layers,
     Vec3,
-    Size,
     AudioClip,
-    find,
-    Camera,
+    Prefab,
+    Button,
+    instantiate,
 } from "cc";
-import { EVENT_ENUM } from "../Enums";
+import {
+    EQUIPMENT_RANK,
+    EQUIPMENT_TYPE,
+    EVENT_ENUM,
+    ITEM_NAME,
+    ITEM_TYPE,
+} from "../Enums";
 import ResourceManager from "db://assets/RunTime/ResourceManager";
 import { Equipment } from "db://assets/script/Inventory/Equipment";
 import { Item } from "db://assets/script/Inventory/Item";
 import { InventoryItem } from "db://assets/script/Inventory/InventoryItem";
 import { InventoryEquipment } from "db://assets/script/Inventory/InventoryEquipment";
 import DataManager from "db://assets/RunTime/DataManager";
+import EventManager from "db://assets/RunTime/EventManager";
 
 export default class InventoryManager extends Singleton {
     static get Instance() {
@@ -29,6 +33,10 @@ export default class InventoryManager extends Singleton {
     }
 
     itemFrames: SpriteFrame[] = [];
+    slotLights: Prefab[] = [];
+    suitReadyToEquip: Equipment;
+    suitEquiped: Equipment;
+    suitTakenOff: Equipment;
 
     private _equipments: Array<Equipment> = [];
     private _items: Array<Item> = [];
@@ -40,12 +48,35 @@ export default class InventoryManager extends Singleton {
     public InventoryEquipmentDict: Map<Equipment, InventoryEquipment> =
         new Map();
 
-    async init() {}
+    async init() {
+        //隐藏界面
+        DataManager.Instance.EquipmentNode.active = false;
+        DataManager.Instance.InventoryNode.active = false;
+        DataManager.Instance.DropItemsLayer.active = false;
+        DataManager.Instance.BoxButton.active = false;
+        DataManager.Instance.DressUpNow.active = false;
+
+        EventManager.Instance.on(EVENT_ENUM.PLAYER_GET_BOX, () => {
+            DataManager.Instance.BoxButton.active = true;
+        });
+    }
 
     async initInventory() {
         this.itemFrames = await ResourceManager.Instance.loadDir(
             "img/内观/背包物品"
         );
+        this.slotLights[EQUIPMENT_RANK.RARE] =
+            await ResourceManager.Instance.loadPrefab(
+                "prefabs/slot_light_rare"
+            );
+        this.slotLights[EQUIPMENT_RANK.EPIC] =
+            await ResourceManager.Instance.loadPrefab(
+                "prefabs/slot_light_epic"
+            );
+        this.slotLights[EQUIPMENT_RANK.LEGENDARY] =
+            await ResourceManager.Instance.loadPrefab(
+                "prefabs/slot_light_legendary"
+            );
         console.log(this.itemFrames.length);
     }
     AddEquipment(equipment: Equipment) {
@@ -56,8 +87,42 @@ export default class InventoryManager extends Singleton {
             this.InventoryEquipmentDict.set(equipment, inventoryEquipment);
             this.invetoryEquipments.push(inventoryEquipment);
         }
+        if (equipment.type === EQUIPMENT_TYPE.SUIT)
+            this.AlertSuitEquip(equipment);
+    }
 
-        console.log(this.InventoryEquipmentDict);
+    private AlertSuitEquip(equipment: Equipment) {
+        switch (equipment.equipmentRank) {
+            case EQUIPMENT_RANK.EPIC:
+            case EQUIPMENT_RANK.LEGENDARY:
+            case EQUIPMENT_RANK.RARE:
+                //清除要穿的套装
+                if (this.suitReadyToEquip) this.suitEquipCancel();
+                //填充套装图标,提示穿戴
+                const icon = instantiate(equipment.node);
+                icon.setParent(
+                    DataManager.Instance.DressUpNow.getChildByName("Icon")
+                );
+                icon.setPosition(2.4, 36);
+                DataManager.Instance.DressUpNow.active = true;
+                this.suitReadyToEquip = equipment;
+                //监听按钮点击
+                DataManager.Instance.DressUpConfirm.node.on(
+                    Button.EventType.CLICK,
+                    () => {
+                        this.EquipEquipment(this.suitReadyToEquip);
+                        this.suitEquipCancel();
+                    },
+                    this
+                );
+
+                console.log("Want to dress " + this.suitReadyToEquip.node.name);
+                break;
+
+            default:
+                this.suitEquipCancel();
+                break;
+        }
     }
 
     RemoveEquipment(equipment: Equipment) {
@@ -74,5 +139,81 @@ export default class InventoryManager extends Singleton {
         }
 
         console.log(this.InventoryEquipmentDict);
+    }
+
+    EquipEquipment(equipment: Equipment) {
+        if (!equipment) return;
+
+        console.warn("Equip " + equipment?.itemName);
+        const { Character } = DataManager.Instance;
+
+        if (equipment?.type === EQUIPMENT_TYPE.SUIT) {
+            this.suitEquiped = equipment;
+            this.suitReadyToEquip = null;
+            this.changeCharacterLook(equipment, Character);
+        }
+    }
+
+    private changeCharacterLook(equipment: Equipment, Character: Node) {
+        switch (equipment?.itemName) {
+            case ITEM_NAME.suit_Christmas_1:
+                Character.children.forEach((child) => {
+                    child.active = false;
+                });
+                Character.children[1].active = true;
+
+                break;
+            case ITEM_NAME.suit_Christmas_2:
+                Character.children.forEach((child) => {
+                    child.active = false;
+                });
+                Character.children[2].active = true;
+                break;
+            case ITEM_NAME.suit_Christmas_3:
+                Character.children.forEach((child) => {
+                    child.active = false;
+                });
+                Character.children[3].active = true;
+                break;
+            default:
+                console.error("No suit equip");
+                break;
+        }
+    }
+
+    OpenInventory() {
+        DataManager.Instance.EquipmentNode.active = true;
+        DataManager.Instance.InventoryNode.active = true;
+    }
+
+    suitEquipConfirm() {
+        const children = DataManager.Instance.Character.children;
+        for (let i = 0; i < children.length; i++) {
+            const child = children[i];
+            if (child.name == this.suitReadyToEquip.node.name) {
+                child.active = true;
+            } else {
+                child.active = false;
+            }
+        }
+    }
+    suitEquipCancel() {
+        DataManager.Instance.DressUpConfirm.node.off(
+            Button.EventType.CLICK,
+            () => {
+                this.EquipEquipment(this.suitReadyToEquip);
+                this.suitEquipCancel();
+            },
+            this
+        );
+
+        DataManager.Instance.DressUpNow.getChildByName("Icon").children.forEach(
+            (child) => {
+                child.destroy();
+            }
+        );
+        this.suitReadyToEquip = null;
+
+        DataManager.Instance.DressUpNow.active = false;
     }
 }

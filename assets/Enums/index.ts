@@ -1,4 +1,4 @@
-export enum EQUIPMENT_TYPES {
+export enum EQUIPMENT_TYPE {
     HEAD = "HEAD", //头
     BODY = "BODY", //身
     HANDS = "HANDS", //手
@@ -12,11 +12,45 @@ export enum EQUIPMENT_TYPES {
     BELT = "BELT", //腰带
     BACK = "BACK", //背
     WINGS = "WINGS", //翅膀
+    SUIT = "SUIT", //套装
+}
+export enum EQUIPMENT_RANK {
+    POOR,
+    COMMON,
+    UNCOMMON,
+    RARE,
+    EPIC,
+    LEGENDARY,
+    UNKNOWN,
+    NONE,
 }
 
 export enum ITEM_TYPE {
     CRYSTAL = "CRYSTAL",
     COIN = "COIN",
+}
+
+export enum ENTITY_TYPE {
+    ZOMBIE = "ZOMBIE",
+    SKELETON = "SKELETON",
+    GHOST = "GHOST",
+    SPIDER = "SPIDER",
+    BAT = "BAT",
+    WOLF = "WOLF",
+    CAT = "CAT",
+    DOG = "DOG",
+    RAT = "RAT",
+    MOUSE = "MOUSE",
+    SHEEP = "SHEEP",
+    PLAYER = "PLAYER",
+}
+
+export enum PHY_GROUP {
+    DEFAULT = 1 << 0, // 默认,墙体等障碍物
+    PLAYER = 1 << 1,
+    P_BULLET = 1 << 2,
+    ENEMY = 1 << 3,
+    E_BULLET = 1 << 4,
 }
 
 export enum AUDIO {
@@ -34,7 +68,7 @@ export enum FSM_PARAM_TYPE {
 
 export enum STATE_PARAM {
     IDLE = "IDLE",
-    MOVE = "MOVE",
+    WALK = "WALK",
     ATTACK = "ATTACK",
     HURT = "HURT",
     DEAD = "DEAD",
@@ -79,8 +113,13 @@ export enum EVENT_ENUM {
     LEVEL_UP = "LEVEL_UP",
 
     PLAYER_HP_CHANGE = "PLAYER_HP_CHANGE",
+    PLAYER_ATTACK_CHECK = "PLAYER_ATTACK_CHECK",
+    PLAYER_MOVE = "PLAYER_MOVE",
+    PLAYER_AUTO_ATTACK = "PLAYER_AUTO_ATTACK",
+    PLAYER_ATTACK_STOP = "PLAYER_ATTACK_STOP",
+    PLAYER_GET_BOX = "PLAYER_GET_BOX",
 }
-
+//#region item
 export enum ITEM_SRC {
     red_pill_ball = "00938",
     gold = "01695",
@@ -89,6 +128,9 @@ export enum ITEM_SRC {
     box = "10045",
     green_book = "10142",
     blue_ring = "12802",
+    suit_Christmas_1 = "suit_Christmas_1",
+    suit_Christmas_2 = "suit_Christmas_2",
+    suit_Christmas_3 = "suit_Christmas_3",
 }
 export enum ITEM {
     red_pill_ball,
@@ -98,6 +140,9 @@ export enum ITEM {
     box,
     green_book,
     blue_ring,
+    suit_Christmas_1,
+    suit_Christmas_2,
+    suit_Christmas_3,
 }
 export enum ITEM_NAME {
     red_pill_ball = "red_pill_ball",
@@ -107,4 +152,17 @@ export enum ITEM_NAME {
     box = "box",
     green_book = "green_book",
     blue_ring = "blue_ring",
+    suit_Christmas_1 = "suit_Christmas_1",
+    suit_Christmas_2 = "suit_Christmas_2",
+    suit_Christmas_3 = "suit_Christmas_3",
 }
+
+//#endregion
+
+//#region SCENE
+export enum SCENE_ENUM {
+    Loading = "Loading",
+    Entry = "Entry",
+    Main = "Main",
+}
+//#endregion

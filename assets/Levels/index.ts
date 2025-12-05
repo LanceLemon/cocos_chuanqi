@@ -1,6 +1,6 @@
 import level1 from "db://assets/Levels/level1";
 import level2 from "db://assets/Levels/level2";
-import { EQUIPMENT_TYPES, ITEM_SRC, ITEM_TYPE } from "../Enums";
+import { EQUIPMENT_RANK, EQUIPMENT_TYPE, ITEM_SRC, ITEM_TYPE } from "../Enums";
 import { _decorator, Node, SpriteFrame, Enum } from "cc";
 
 export interface IItemInfo {
@@ -8,7 +8,8 @@ export interface IItemInfo {
     description: string;
     price: number;
     imageSrc: ITEM_SRC;
-    type: EQUIPMENT_TYPES | ITEM_TYPE;
+    type: EQUIPMENT_TYPE | ITEM_TYPE | null;
+    rank: EQUIPMENT_RANK | null;
 }
 
 export interface ILevel {
