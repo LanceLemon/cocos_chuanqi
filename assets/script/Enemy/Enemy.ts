@@ -3,12 +3,10 @@ import {
     Node,
     Component,
     Vec3,
-    SphereCollider,
     ITriggerEvent,
     CCInteger,
     Prefab,
     Animation,
-    RigidBody,
     geometry,
     physics,
     Input,
@@ -21,12 +19,11 @@ import {
     EVENT_ENUM,
     FSM_PARAM_TYPE,
     STATE_PARAM,
+    AUDIO,
 } from "db://assets/Enums";
 import EventManager from "db://assets/RunTime/EventManager";
 import DataManager from "../../RunTime/DataManager";
 import IEnemy from "../../Base/IEnemy";
-import { Player } from "../../script/Player/Player";
-import { EnemyManager } from "db://assets/script/Enemy/EnemyManager";
 import { ZombieStateMachine } from "db://assets/script/Enemy/ZombieStateMachine";
 import EffectManager from "db://assets/RunTime/EffectManager";
 
@@ -34,9 +31,6 @@ import EffectManager from "db://assets/RunTime/EffectManager";
 export class Enemy extends Component implements IEnemy {
     @property(Prefab)
     coinPrefab: Prefab = null!;
-
-    _collider: SphereCollider = null!;
-    _rigidbody: RigidBody = null!;
 
     _rotateDir: Vec3 = new Vec3();
 
@@ -69,9 +63,6 @@ export class Enemy extends Component implements IEnemy {
 
     protected onLoad(): void {
         this.init();
-        this._rigidbody = this.node.getComponent(RigidBody);
-        this._collider = this.node.getComponent(SphereCollider);
-        this._collider?.on("onTriggerEnter", this.onTriggerEnter, this);
         this.fsm = this.node.addComponent(ZombieStateMachine);
         this.fsm.init();
     }
@@ -89,8 +80,6 @@ export class Enemy extends Component implements IEnemy {
         this.canMove = true;
         this.isAlive = true;
 
-        this._collider && (this._collider.enabled = true);
-        this._collider?.on("onTriggerEnter", this.onTriggerEnter, this);
         this.node.on(Input.EventType.TOUCH_START, this.onTouchStart, this);
 
         this.fsm.setPrams(STATE_PARAM.IDLE, {
@@ -115,16 +104,13 @@ export class Enemy extends Component implements IEnemy {
         if (!this.canMove) return;
     }
 
-    protected onDestroy(): void {
-        this._collider?.off("onTriggerEnter", this.onTriggerEnter, this);
-    }
+    protected onDestroy(): void {}
 
     protected onDisable(): void {
         DataManager.Instance.Enemies = DataManager.Instance.Enemies.slice(
             DataManager.Instance.Enemies.indexOf(this.node),
             1
         );
-        this._collider?.off("onTriggerEnter", this.onTriggerEnter, this);
     }
 
     onTouchStart(event: EventTouch) {
@@ -141,15 +127,8 @@ export class Enemy extends Component implements IEnemy {
             EventManager.Instance.emit(EVENT_ENUM.PLAYER_MOVE, targetPos);
             EventManager.Instance.emit(EVENT_ENUM.PLAYER_AUTO_ATTACK, this);
         }
-    }
 
-    onTriggerEnter(event: ITriggerEvent) {
-        if (event.otherCollider.getGroup() == PHY_GROUP.P_BULLET) {
-            // this.getDamage(1);
-        } else if (event.otherCollider.getGroup() == PHY_GROUP.PLAYER) {
-            this.doDamage();
-        } else if (event.otherCollider.getGroup() == PHY_GROUP.DEFAULT) {
-        }
+        this.node.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
     }
 
     init(): void {}
@@ -188,18 +167,21 @@ export class Enemy extends Component implements IEnemy {
         this.canGetHurt = false;
         this.isAlive = false;
         // 禁用碰撞器和触摸监听
-        this._collider && (this._collider.enabled = false); // 禁用碰撞器
         this.node.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
         // 取消自动攻击
         if (DataManager.Instance.playerAutoAttackTarget == this) {
             DataManager.Instance.playerAutoAttackTarget = null;
             EventManager.Instance.emit(EVENT_ENUM.PLAYER_ATTACK_STOP);
         }
+        const arrow = this.node.getChildByName("Arrow") || null;
+        arrow && (arrow.active = false);
         // 掉落物品
         EffectManager.Instance.dropItems();
         //玩家升级
         EventManager.Instance.emit(EVENT_ENUM.LEVEL_UP);
 
+        // 播放音效
+        EffectManager.Instance.playAudio(AUDIO.enemyDead);
         // 播放死亡动画
         this.fsm.setPrams(STATE_PARAM.DEAD, {
             type: FSM_PARAM_TYPE.TRIGGER,
@@ -207,7 +189,7 @@ export class Enemy extends Component implements IEnemy {
         });
         // 监听死亡动画结束,nodepool回收
         this.fsm.animationCom.once(Animation.EventType.FINISHED, () => {
-            EnemyManager.Instance.recycleEnemy(this.node);
+            this.node.active = false;
         });
     }
 
@@ -216,7 +198,7 @@ export class Enemy extends Component implements IEnemy {
     }
 
     GameOver(): void {
-        this.die();
+        // this.die();
         this.canMove = false;
     }
     //#endregion

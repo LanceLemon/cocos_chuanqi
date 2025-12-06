@@ -19,20 +19,13 @@ import {
     Vec2,
     Animation,
 } from "cc";
-import { EVENT_ENUM } from "../Enums";
+import { EVENT_ENUM, AUDIO } from "../Enums";
 import ResourceManager from "./ResourceManager";
 import DataManager from "./DataManager";
 import EventManager from "./EventManager";
 import { AudioMgr } from "./AudioManager";
 import Singleton from "db://assets/Base/Singleton";
 const { ccclass, property } = _decorator;
-
-const Audio = Enum({
-    click: 0,
-    match: 1,
-    dismatch: 2,
-    bgm: 3,
-});
 
 @ccclass("EffectManager")
 export default class EffectManager extends Singleton {
@@ -61,36 +54,50 @@ export default class EffectManager extends Singleton {
     _tempVec3: Vec3 = new Vec3();
 
     async init() {
+        this._damageNumLayer = DataManager.Instance.DamageNumLayer;
+
+        await this.LoadImg();
+
+        await this.LoadSound();
+    }
+
+    private async LoadImg() {
         this.damageFrames = await ResourceManager.Instance.loadDir(
             "img/DamageNumber"
         );
-
-        // this.audioClip[Audio.bgm] = await ResourceManager.Instance.loadAudio(
-        //     "majong/VM音效/BGM"
-        // );
-
-        this._damageNumLayer = DataManager.Instance.DamageNumLayer;
     }
 
-    protected onLoad(): void {
-        // this.createAnimClip();
-    }
+    private async LoadSound() {
+        this.audioClip[AUDIO.attack] = await ResourceManager.Instance.loadAudio(
+            "Audio/daokanyinxiao"
+        );
 
-    protected start(): void {
-        // this.camera = this.node.getComponentInChildren(Camera);
+        this.audioClip[AUDIO.changeSuit] =
+            await ResourceManager.Instance.loadAudio("Audio/yifushengyin");
+        this.audioClip[AUDIO.click] = await ResourceManager.Instance.loadAudio(
+            "Audio/dianji"
+        );
+        this.audioClip[AUDIO.enemyDead] =
+            await ResourceManager.Instance.loadAudio("Audio/guaiwusiwang");
+        this.audioClip[AUDIO.itemDrop] =
+            await ResourceManager.Instance.loadAudio("Audio/zhuangbeidiaoluo");
+        this.audioClip[AUDIO.levelUp] =
+            await ResourceManager.Instance.loadAudio("Audio/shengji");
+        this.audioClip[AUDIO.openBox] =
+            await ResourceManager.Instance.loadAudio("Audio/baoxiangdakai");
     }
 
     protected update(dt: number): void {}
 
     playBGM() {
         // AudioMgr.inst.play(this.audioClip[Audio.bgm]);
-        AudioMgr.inst.play("majong/VM音效/BGM");
+        AudioMgr.inst.play("Audio/beijingyinyue");
     }
 
     playAudio(audioIndex: number) {
         AudioMgr.inst.playOneShot(this.audioClip[audioIndex]);
     }
-
+    _attackCount: number = 0;
     creatDamageNumAt(worlPos: Vec3, num: number = 0) {
         // 创建数字
         const newPos = worlPos.clone();
@@ -101,11 +108,9 @@ export default class EffectManager extends Singleton {
 
         const sp = damageNum.addComponent(Sprite);
         sp.spriteFrame =
-            this.damageFrames[
-                Math.floor(Math.random() * this.damageFrames.length)
-            ];
+            this.damageFrames[this._attackCount++ % this.damageFrames.length];
         const transform = damageNum.getComponent(UITransform);
-        damageNum.scale.set(2, 2);
+        damageNum.scale.set(3, 3);
 
         tween(damageNum)
             .by(0.5, { position: new Vec3(0, 100, 0) })
@@ -121,6 +126,8 @@ export default class EffectManager extends Singleton {
         const anim = Click.getComponentInChildren(Animation);
         Click.setWorldPosition(newPos);
         anim.play();
+
+        this.playAudio(AUDIO.click);
     }
 
     dropItems() {
@@ -137,5 +144,7 @@ export default class EffectManager extends Singleton {
                 .call(() => {})
                 .start();
         }
+
+        this.playAudio(AUDIO.itemDrop);
     }
 }

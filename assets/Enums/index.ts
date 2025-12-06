@@ -54,11 +54,14 @@ export enum PHY_GROUP {
 }
 
 export enum AUDIO {
-    click = 0,
-    leave = 1,
-    unbelievable = 2,
-    in = 3,
-    bgm = 4,
+    bgm,
+    openBox,
+    attack,
+    click,
+    enemyDead,
+    levelUp,
+    changeSuit,
+    itemDrop,
 }
 
 export enum FSM_PARAM_TYPE {
@@ -85,6 +88,8 @@ export enum EVENT_ENUM {
     NEXT_GUIDE = "NEXT_GUIDE",
     START_GUIDE = "START_GUIDE",
     STOP_GUIDE = "CLEAR_GUIDE",
+    RESUME_GUIDE = "RESUME_GUIDE",
+    END_CARD_GUIDE = "END_CARD_GUIDE",
 
     GAME_OVER = "GAME_OVER",
     GAME_WIN = "GAME_WIN",
@@ -121,13 +126,25 @@ export enum EVENT_ENUM {
 }
 //#region item
 export enum ITEM_SRC {
-    red_pill_ball = "00938",
-    gold = "01695",
-    coin = "03108",
-    water = "10027",
-    box = "10045",
-    green_book = "10142",
-    blue_ring = "12802",
+    red_pill_ball = "6",
+    gold = "6级宝石包",
+    coin = "39",
+    water = "59",
+    box = "188",
+    green_book = "294",
+    blue_ring = "1245",
+    holy_cup = "2191",
+    iron_order = "2219",
+    fish_armor = "6036",
+    red_paper = "10078",
+    demon_resistance = "10126",
+    skull_box = "14047",
+    fire_book = "33013",
+    gold_bar = "70002",
+    bro_spring = "复活丹",
+    white_tiger = "白虎源石",
+    bro_summer = "转生卷轴",
+
     suit_Christmas_1 = "suit_Christmas_1",
     suit_Christmas_2 = "suit_Christmas_2",
     suit_Christmas_3 = "suit_Christmas_3",
@@ -140,6 +157,19 @@ export enum ITEM {
     box,
     green_book,
     blue_ring,
+
+    holy_cup,
+    fire_book,
+    gold_bar,
+    bro_spring,
+    white_tiger,
+    bro_summer,
+    iron_order,
+    fish_armor,
+    red_paper,
+    demon_resistance,
+    skull_box,
+
     suit_Christmas_1,
     suit_Christmas_2,
     suit_Christmas_3,
@@ -150,6 +180,18 @@ export enum ITEM_NAME {
     coin = "coin",
     water = "water",
     box = "box",
+    holy_cup = "holy_cup",
+    iron_order = "iron_order",
+    fish_armor = "fish_armor",
+    red_paper = "red_paper",
+    demon_resistance = "demon_resistance",
+    skull_box = "skull_box",
+    fire_book = "fire_book",
+    gold_bar = "gold_bar",
+    bro_spring = "bro_spring",
+    white_tiger = "white_tiger",
+    bro_summer = "bro_summer",
+
     green_book = "green_book",
     blue_ring = "blue_ring",
     suit_Christmas_1 = "suit_Christmas_1",
@@ -163,6 +205,6 @@ export enum ITEM_NAME {
 export enum SCENE_ENUM {
     Loading = "Loading",
     Entry = "Entry",
-    Main = "Main",
+    Main = "main",
 }
 //#endregion

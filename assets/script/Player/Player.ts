@@ -1,14 +1,8 @@
 import {
     _decorator,
-    Camera,
     Component,
     Vec3,
-    Graphics,
-    geometry,
-    physics,
     Node,
-    RigidBody,
-    Collider,
     ICollisionEvent,
     Tween,
     tween,
@@ -16,10 +10,7 @@ import {
     Input,
     EventKeyboard,
     KeyCode,
-    PolygonCollider2D,
-    ITriggerEvent,
     Vec2,
-    find,
     Animation,
 } from "cc";
 import DataManager from "db://assets/RunTime/DataManager";
@@ -29,19 +20,19 @@ import {
     STATE_PARAM,
     FSM_PARAM_TYPE,
     PHY_GROUP,
+    AUDIO,
 } from "db://assets/Enums";
 import IPlayer from "../../Base/IPlayer";
 import State from "db://assets/Base/State";
 import { PlayerStateMachine } from "db://assets/script/Player/PlayerStateMachine";
 import { Enemy } from "db://assets/script/Enemy/Enemy";
+import EffectManager from "db://assets/RunTime/EffectManager";
 
 const { ccclass, property } = _decorator;
 
 @ccclass("Player")
 export class Player extends Component implements IPlayer {
     _playerModel: Node = null!;
-    _rigidbody: RigidBody = null!;
-    _collider: Collider = null!;
     _rotationTween: Tween = null;
     _targetPos: Vec3 = new Vec3();
 
@@ -77,7 +68,6 @@ export class Player extends Component implements IPlayer {
 
     _attck_direction: Vec3 = new Vec3();
     _attck_target: Vec3 = new Vec3();
-    _attack_area: PolygonCollider2D = null;
 
     timerFire: number = 0;
     cooldownTime: number = 0.3;
@@ -100,9 +90,17 @@ export class Player extends Component implements IPlayer {
 
     fsm: PlayerStateMachine = null!;
 
+    protected onLoad(): void {
+        this.fsm = this.node.addComponent(PlayerStateMachine);
+        this.fsm.init();
+        this.fsm.setPrams(STATE_PARAM.IDLE, {
+            type: FSM_PARAM_TYPE.TRIGGER,
+            value: true,
+        });
+    }
+
     start() {
         this.init();
-        this._collider?.on("onCollisionEnter", this.onCollisionEnter, this);
 
         EventManager.Instance.on(EVENT_ENUM.GAME_OVER, this.GameOver, this);
         EventManager.Instance.on(EVENT_ENUM.LEVEL_UP, this.levelUP, this);
@@ -122,13 +120,6 @@ export class Player extends Component implements IPlayer {
         );
         EventManager.Instance.on(EVENT_ENUM.PLAYER_ATTACK_STOP, () => {
             this.stopAutoAttack();
-        });
-
-        this.fsm = this.node.addComponent(PlayerStateMachine);
-        this.fsm.init();
-        this.fsm.setPrams(STATE_PARAM.IDLE, {
-            type: FSM_PARAM_TYPE.TRIGGER,
-            value: true,
         });
 
         input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
@@ -160,9 +151,6 @@ export class Player extends Component implements IPlayer {
     init() {
         // this.node.setPosition(0, 2, 9);
         this._playerModel = this.node.getChildByName("PlayerModel");
-        this._rigidbody = this.node.getComponent(RigidBody);
-        this._collider = this.node.getComponent(Collider);
-        this._attack_area = this.node.getComponentInChildren(PolygonCollider2D);
     }
 
     moving(targetPos: Vec2) {
@@ -249,7 +237,6 @@ export class Player extends Component implements IPlayer {
 
     die(): void {
         DataManager.Instance.isMoving = false;
-        this._collider.off("onCollisionEnter", this.onCollisionEnter, this);
         EventManager.Instance.emit(EVENT_ENUM.GAME_OVER);
 
         this.fsm.setPrams(STATE_PARAM.DEAD, {
@@ -269,6 +256,7 @@ export class Player extends Component implements IPlayer {
         const levelUpAnim = level.getComponentInChildren(Animation);
 
         levelUpAnim.play();
+        EffectManager.Instance.playAudio(AUDIO.levelUp);
     }
 
     equip(): void {}

@@ -3,7 +3,9 @@
   "general": {
     "designResolution": {
       "width": 1170,
-      "height": 2532
+      "height": 2532,
+      "fitHeight": true,
+      "fitWidth": true
     }
   },
   "physics": {

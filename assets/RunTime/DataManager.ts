@@ -12,7 +12,6 @@ import {
 import { EVENT_ENUM } from "../Enums";
 import ResourceManager from "db://assets/RunTime/ResourceManager";
 import EffectManager from "./EffectManager";
-import { GameManager } from "db://assets/script/GameManager";
 import { IItemInfo } from "db://assets/Levels";
 import { Enemy } from "db://assets/script/Enemy/Enemy";
 
@@ -56,20 +55,13 @@ export default class DataManager extends Singleton {
 
     //#endregion
 
-    _gameManager;
-    public get GameManager() {
-        if (this._gameManager == null) {
-            const Main = find("Main");
-            this._gameManager = Main.getComponent(GameManager);
-        }
-        if (this._gameManager == null) {
-            console.error("game Manager is null");
-        }
-        return this._gameManager;
-    }
-
     //#region UI节点获取
 
+    private _endCard: Node;
+    public get EndCard() {
+        if (this._endCard == null) this._endCard = find("Canvas/EndCard");
+        return this._endCard;
+    }
     private _inventoryNode: Node;
     public get InventoryNode() {
         if (this._inventoryNode == null)
@@ -106,6 +98,7 @@ export default class DataManager extends Singleton {
     public get DressUpNow() {
         if (this._dressUpNow == null)
             this._dressUpNow = find("Canvas/UI/Dress_Up_Now");
+
         return this._dressUpNow;
     }
     _dressUpConfirm: Button;

@@ -8,11 +8,11 @@ import {
     KeyCode,
     EventTouch,
     instantiate,
-    PolygonCollider2D,
     Intersection2D,
     UITransform,
     v2,
     v3,
+    Layers,
 } from "cc";
 const { ccclass, property } = _decorator;
 import ResourceManager from "db://assets/RunTime/ResourceManager";
@@ -34,15 +34,15 @@ import {
 
 @ccclass("GameManager")
 export class GameManager extends Component {
-    level: ILevel | null = null;
-
     @property(Node)
     Map: Node = null!;
-    start() {
-        EffectManager.Instance.init();
 
-        //初始化数据
-        this.initLevel();
+    @property(Node)
+    Entry: Node = null!;
+
+    level: ILevel | null = null;
+
+    start() {
         // 监听按键
         input.on(Input.EventType.KEY_DOWN, (event: EventKeyboard) => {
             switch (event.keyCode) {
@@ -62,6 +62,28 @@ export class GameManager extends Component {
         //触摸监听
         // input.on(Input.EventType.TOUCH_START, this.onTouchStart, this);
         this.Map.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
+
+        EventManager.Instance.on(EVENT_ENUM.END_CARD_GUIDE, () => {
+            DataManager.Instance.EndCard.active = true;
+        });
+
+        this.Entry.active = false;
+
+        this.scheduleOnce(() => {
+            this.initLevel();
+        }, 2);
+    }
+
+    onTouchStart(event: EventTouch) {
+        const touchPos = event.getUILocation();
+        EffectManager.Instance.playClick(touchPos);
+
+        let touch_pos = this.Map.parent
+            .getComponent(UITransform)
+            .convertToNodeSpaceAR(v3(touchPos.x, touchPos.y, 0));
+
+        // DataManager.Instance.playerTargetPos.set(touchPos.x, touchPos.y, 0);
+        // EventManager.Instance.emit(EVENT_ENUM.PLAYER_MOVE, touchPos);
     }
 
     async initLevel() {
@@ -81,10 +103,11 @@ export class GameManager extends Component {
         const frames = InventoryManager.Instance.itemFrames;
         const { itemsInfo } = DataManager.Instance;
 
-        for (let i = itemsInfo.length - 1; i > 0; i--) {
+        for (let i = 0; i < itemsInfo.length; i++) {
             const item = itemsInfo[i];
 
             const itemNode = new Node(item.itemName);
+            itemNode.layer = Layers.Enum.UI_2D;
             const itemCom = itemNode.addComponent(Equipment);
             const itemIcon = frames.find((f) => item.imageSrc === f.name);
             itemCom.init(
@@ -93,7 +116,7 @@ export class GameManager extends Component {
                 item.price,
                 itemIcon,
                 item.type,
-                item.rank
+                item.rank || EQUIPMENT_RANK.UNKNOWN
             );
             //添加发光框
             switch (item.rank) {
@@ -126,42 +149,10 @@ export class GameManager extends Component {
             itemNode.active = false;
 
             DataManager.Instance.dropItems.push(itemNode);
-            console.log(itemCom.itemName + " is inited");
         }
     }
 
     clearLevel() {
         DataManager.Instance.reset();
-    }
-
-    onTouchStart(event: EventTouch) {
-        const touchPos = event.getUILocation();
-        EffectManager.Instance.playClick(touchPos);
-
-        let touch_pos = this.Map.parent
-            .getComponent(UITransform)
-            .convertToNodeSpaceAR(v3(touchPos.x, touchPos.y, 0));
-
-        let poy_box = this.Map.getComponent(PolygonCollider2D);
-        let poly_points = poy_box.points;
-
-        // 获取Map相对它父节点的坐标偏移
-        const nodePosition = this.Map.position;
-
-        // 对每个多边形顶点加上节点的位置偏移
-        const transformedPoints = poly_points.map((point) => {
-            return v2(point.x + nodePosition.x, point.y + nodePosition.y);
-        });
-
-        let isIn = Intersection2D.pointInPolygon(
-            v2(touch_pos.x, touch_pos.y),
-            transformedPoints
-        );
-        console.log(`is In ${this.node.name}: ${isIn}`);
-
-        if (!isIn) return;
-
-        // DataManager.Instance.playerTargetPos.set(touchPos.x, touchPos.y, 0);
-        // EventManager.Instance.emit(EVENT_ENUM.PLAYER_MOVE, touchPos);
     }
 }

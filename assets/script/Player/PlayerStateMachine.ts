@@ -135,6 +135,12 @@ export class PlayerStateMachine extends StateMachine {
                     );
                     break;
                 }
+                if (this.getPrams(STATE_PARAM.WALK)) {
+                    this.currentState = this.stateMachines.get(
+                        STATE_PARAM.WALK
+                    );
+                    break;
+                }
                 if (this.getPrams(STATE_PARAM.IDLE)) {
                     this.currentState = this.stateMachines.get(
                         STATE_PARAM.IDLE

@@ -9,7 +9,7 @@ export interface IItemInfo {
     price: number;
     imageSrc: ITEM_SRC;
     type: EQUIPMENT_TYPE | ITEM_TYPE | null;
-    rank: EQUIPMENT_RANK | null;
+    rank?: EQUIPMENT_RANK | null;
 }
 
 export interface ILevel {

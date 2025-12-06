@@ -13,6 +13,7 @@ import {
     instantiate,
 } from "cc";
 import {
+    AUDIO,
     EQUIPMENT_RANK,
     EQUIPMENT_TYPE,
     EVENT_ENUM,
@@ -26,6 +27,7 @@ import { InventoryItem } from "db://assets/script/Inventory/InventoryItem";
 import { InventoryEquipment } from "db://assets/script/Inventory/InventoryEquipment";
 import DataManager from "db://assets/RunTime/DataManager";
 import EventManager from "db://assets/RunTime/EventManager";
+import EffectManager from "db://assets/RunTime/EffectManager";
 
 export default class InventoryManager extends Singleton {
     static get Instance() {
@@ -87,8 +89,10 @@ export default class InventoryManager extends Singleton {
             this.InventoryEquipmentDict.set(equipment, inventoryEquipment);
             this.invetoryEquipments.push(inventoryEquipment);
         }
-        if (equipment.type === EQUIPMENT_TYPE.SUIT)
+        if (equipment.type === EQUIPMENT_TYPE.SUIT) {
+            console.log("New Suit");
             this.AlertSuitEquip(equipment);
+        }
     }
 
     private AlertSuitEquip(equipment: Equipment) {
@@ -112,9 +116,12 @@ export default class InventoryManager extends Singleton {
                     () => {
                         this.EquipEquipment(this.suitReadyToEquip);
                         this.suitEquipCancel();
+                        EffectManager.Instance.playAudio(AUDIO.changeSuit);
+                        EventManager.Instance.emit(EVENT_ENUM.STOP_GUIDE);
                     },
                     this
                 );
+                EventManager.Instance.emit(EVENT_ENUM.RESUME_GUIDE);
 
                 console.log("Want to dress " + this.suitReadyToEquip.node.name);
                 break;
@@ -184,6 +191,8 @@ export default class InventoryManager extends Singleton {
     OpenInventory() {
         DataManager.Instance.EquipmentNode.active = true;
         DataManager.Instance.InventoryNode.active = true;
+
+        EffectManager.Instance.playAudio(AUDIO.openBox);
     }
 
     suitEquipConfirm() {
@@ -213,7 +222,6 @@ export default class InventoryManager extends Singleton {
             }
         );
         this.suitReadyToEquip = null;
-
         DataManager.Instance.DressUpNow.active = false;
     }
 }

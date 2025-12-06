@@ -21,6 +21,16 @@
     "_exoticAnimation": null,
     "_events": [
       {
+        "frame": 0.05,
+        "func": "",
+        "params": []
+      },
+      {
+        "frame": 0.05,
+        "func": "attackEfect",
+        "params": []
+      },
+      {
         "frame": 0.06666666666666667,
         "func": "",
         "params": []
