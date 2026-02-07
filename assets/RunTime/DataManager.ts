@@ -148,8 +148,8 @@ export default class DataManager extends Singleton {
 
     static CARD_WIDTH = 100;
     static CARD_HEIGHT = 100;
-    static CELL_X_OFFSET = 180;
-    static CELL_Y_OFFSET = 140;
+    static CELL_X_OFFSET = 64;
+    static CELL_Y_OFFSET = 64;
     static CELL_X_PADDING = 64;
 
     cards: Card[][] = [[]];
@@ -163,7 +163,7 @@ export default class DataManager extends Singleton {
 
     indexToPosition(row: number, col: number) {
         let X = DataManager.CELL_X_OFFSET * col;
-        if (col > 2) X += DataManager.CELL_X_PADDING;
+        // if (col > 2) X += DataManager.CELL_X_PADDING;
         let Y = -DataManager.CELL_Y_OFFSET * row;
 
         return [X, Y];
@@ -172,8 +172,8 @@ export default class DataManager extends Singleton {
     postionToIndex(X: number, Y: number) {
         let Row = Math.round(-Y / DataManager.CELL_Y_OFFSET);
         let Col = Math.round(X / DataManager.CELL_X_OFFSET);
-        if (X > 2 * DataManager.CELL_X_OFFSET + DataManager.CELL_X_PADDING)
-            Col = Math.round(X / DataManager.CELL_X_OFFSET);
+        // if (X > 2 * DataManager.CELL_X_OFFSET + DataManager.CELL_X_PADDING)
+        //     Col = Math.round(X / DataManager.CELL_X_OFFSET);
 
         return [Row, Col];
     }

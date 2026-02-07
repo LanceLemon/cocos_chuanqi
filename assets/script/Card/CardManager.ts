@@ -104,10 +104,7 @@ export class CardManager extends Component {
     adaptPos() {
         const { boardRowCount, boardColCount } = DataManager.Instance;
 
-        const disX =
-            (DataManager.CELL_X_OFFSET * (boardColCount - 1) +
-                DataManager.CELL_X_PADDING) /
-            2;
+        const disX = (DataManager.CELL_X_OFFSET * (boardColCount - 1)) / 2;
         const disY =
             (DataManager.CELL_Y_OFFSET * (boardRowCount - 1)) / 2 - 360;
 
@@ -115,7 +112,7 @@ export class CardManager extends Component {
     }
 
     createCardBy(cardsInfo: ICard) {
-        const cardFaceSrc = cardsInfo.src;
+        const cardFaceSrc = cardsInfo?.src;
         const flowerNode = instantiate(this.cardPrefab);
         const flower = flowerNode.getComponent(Card);
         flower.cardType = cardFaceSrc;
