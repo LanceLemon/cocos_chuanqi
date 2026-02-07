@@ -18,6 +18,7 @@ import {
     UITransform,
     Vec2,
     Animation,
+    UIOpacity,
 } from "cc";
 import { EVENT_ENUM, AUDIO } from "../Enums";
 import ResourceManager from "./ResourceManager";
@@ -35,12 +36,14 @@ export default class EffectManager extends Singleton {
 
     @property(Prefab)
     damageNumPrefab: Prefab = null!;
+    critialDamageNumPrefab: Prefab = null!;
     @property(Prefab)
     boomEffectPrefab: Prefab = null!;
     @property(Prefab)
     coinPrefab: Prefab = null!;
 
     damageFrames: SpriteFrame[] = [];
+
     guideAnimClip: AnimationClip;
     audioClip: AudioClip[] = [];
     audioSource: AudioSource;
@@ -58,45 +61,25 @@ export default class EffectManager extends Singleton {
 
         await this.LoadImg();
 
-        await this.LoadSound();
+        await this.LoadPrefab();
     }
 
     private async LoadImg() {
-        this.damageFrames = await ResourceManager.Instance.loadDir(
+        this.damageFrames = await ResourceManager.Instance.loadFrameDir(
             "img/DamageNumber"
         );
     }
-
-    private async LoadSound() {
-        this.audioClip[AUDIO.attack] = await ResourceManager.Instance.loadAudio(
-            "Audio/daokanyinxiao"
+    private async LoadPrefab() {
+        this.damageNumPrefab = await ResourceManager.Instance.loadPrefab(
+            "prefabs/普通攻击"
         );
-
-        this.audioClip[AUDIO.changeSuit] =
-            await ResourceManager.Instance.loadAudio("Audio/yifushengyin");
-        this.audioClip[AUDIO.click] = await ResourceManager.Instance.loadAudio(
-            "Audio/dianji"
+        this.critialDamageNumPrefab = await ResourceManager.Instance.loadPrefab(
+            "prefabs/暴击"
         );
-        this.audioClip[AUDIO.enemyDead] =
-            await ResourceManager.Instance.loadAudio("Audio/guaiwusiwang");
-        this.audioClip[AUDIO.itemDrop] =
-            await ResourceManager.Instance.loadAudio("Audio/zhuangbeidiaoluo");
-        this.audioClip[AUDIO.levelUp] =
-            await ResourceManager.Instance.loadAudio("Audio/shengji");
-        this.audioClip[AUDIO.openBox] =
-            await ResourceManager.Instance.loadAudio("Audio/baoxiangdakai");
     }
 
     protected update(dt: number): void {}
 
-    playBGM() {
-        // AudioMgr.inst.play(this.audioClip[Audio.bgm]);
-        AudioMgr.inst.play("Audio/beijingyinyue");
-    }
-
-    playAudio(audioIndex: number) {
-        AudioMgr.inst.playOneShot(this.audioClip[audioIndex]);
-    }
     _attackCount: number = 0;
     creatDamageNumAt(worlPos: Vec3, num: number = 0) {
         // 创建数字
@@ -119,6 +102,39 @@ export default class EffectManager extends Singleton {
             })
             .start();
     }
+    creatDamageNumPrefabAt(worlPos: Vec3, num: number = 0) {
+        const random = Math.random();
+        let damageNum;
+        let isCriatial = false;
+        if (random > 0.3) isCriatial = true;
+
+        if (isCriatial) damageNum = instantiate(this.critialDamageNumPrefab);
+        else damageNum = instantiate(this.damageNumPrefab);
+        // 创建数字
+        const newPos = worlPos.clone();
+        const offset = new Vec3(0, 250, 0);
+        damageNum.setParent(this._damageNumLayer);
+        damageNum.setWorldPosition(newPos.add(offset));
+
+        const label = damageNum.getComponent(Label);
+        if (isCriatial) {
+            label.string = "暴" + num.toString();
+        } else label.string = num.toString();
+
+        const moveTween = tween(damageNum)
+            .by(0.8, { position: new Vec3(0, 150, 0) }, { easing: "sineOut" })
+            .call(() => {
+                damageNum.destroy();
+            });
+        const opacityCOm = damageNum.getComponent(UIOpacity);
+        const opacituyTween = tween(opacityCOm).to(
+            0.8,
+            { opacity: 0 },
+            { easing: "fade" }
+        );
+
+        tween(damageNum).parallel(moveTween, opacituyTween).start();
+    }
 
     playClick(worlPos: Vec2) {
         const { Click } = DataManager.Instance;
@@ -127,7 +143,7 @@ export default class EffectManager extends Singleton {
         Click.setWorldPosition(newPos);
         anim.play();
 
-        this.playAudio(AUDIO.click);
+        AudioMgr.inst.playOneShot("Audio/dianji");
     }
 
     dropItems() {
@@ -145,6 +161,6 @@ export default class EffectManager extends Singleton {
                 .start();
         }
 
-        this.playAudio(AUDIO.itemDrop);
+        AudioMgr.inst.playOneShot("Audio/zhuangbeidiaoluo");
     }
 }

@@ -1,0 +1,64 @@
+{
+  "__type__": "cc.Material",
+  "_name": "",
+  "_objFlags": 0,
+  "__editorExtras__": {},
+  "_native": "",
+  "_effectAsset": {
+    "__uuid__": "1365641b-02dd-4e9c-8322-8b484984eb6e",
+    "__expectedType__": "cc.EffectAsset"
+  },
+  "_techIdx": 0,
+  "_defines": [
+    {
+      "USE_ALPHA_TEST": true,
+      "USE_TEXTURE": true,
+      "USE_HIGH_LIGHT": true
+    }
+  ],
+  "_states": [
+    {
+      "rasterizerState": {},
+      "depthStencilState": {},
+      "blendState": {
+        "targets": [
+          {}
+        ]
+      }
+    }
+  ],
+  "_props": [
+    {
+      "levelUpTexture": {
+        "__uuid__": "2bc2c3a4-b941-4b00-8579-619b9476bff7@6c48a",
+        "__expectedType__": "cc.Texture2D"
+      },
+      "mixPercent": 0,
+      "innerLineThreshold": 0.44,
+      "innerLineWidth": 0.002,
+      "innerLineColor": {
+        "__type__": "cc.Color",
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 255
+      },
+      "highLightThreshold": 0.64,
+      "highlightDetectedColor": {
+        "__type__": "cc.Color",
+        "r": 255,
+        "g": 0,
+        "b": 0,
+        "a": 255
+      },
+      "maskRadius": 0.5,
+      "maskColor": {
+        "__type__": "cc.Color",
+        "r": 2,
+        "g": 1,
+        "b": 1,
+        "a": 223
+      }
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 import level1 from "db://assets/Levels/level1";
 import level2 from "db://assets/Levels/level2";
-import { EQUIPMENT_RANK, EQUIPMENT_TYPE, ITEM_SRC, ITEM_TYPE } from "../Enums";
+import {
+    CARD_TYPE,
+    EQUIPMENT_RANK,
+    EQUIPMENT_TYPE,
+    ITEM_SRC,
+    ITEM_TYPE,
+} from "../Enums";
 import { _decorator, Node, SpriteFrame, Enum } from "cc";
 
 export interface IItemInfo {
@@ -12,8 +18,13 @@ export interface IItemInfo {
     rank?: EQUIPMENT_RANK | null;
 }
 
+export interface ICard {
+    src: CARD_TYPE | null;
+}
+
 export interface ILevel {
-    itemsInfo: Array<IItemInfo>;
+    itemsInfo?: Array<IItemInfo>;
+    boardInfo?: Array<Array<ICard>>;
 }
 
 const levels: Record<string, ILevel> = {

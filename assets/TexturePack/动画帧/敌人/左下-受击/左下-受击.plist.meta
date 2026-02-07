@@ -1,0 +1,155 @@
+{
+  "ver": "1.0.8",
+  "importer": "sprite-atlas",
+  "imported": true,
+  "uuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {
+    "86721": {
+      "importer": "sprite-frame",
+      "uuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127@86721",
+      "displayName": "",
+      "id": "86721",
+      "name": "受击左下-2",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 401,
+        "trimY": 0,
+        "width": 400,
+        "height": 400,
+        "rawWidth": 400,
+        "rawHeight": 400,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "6db7f847-652c-4c57-b423-7d5e98e80a4c@6c48a",
+        "atlasUuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "dd8ee": {
+      "importer": "sprite-frame",
+      "uuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127@dd8ee",
+      "displayName": "",
+      "id": "dd8ee",
+      "name": "受击左下-1",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 400,
+        "height": 400,
+        "rawWidth": 400,
+        "rawHeight": 400,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "6db7f847-652c-4c57-b423-7d5e98e80a4c@6c48a",
+        "atlasUuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "70d44": {
+      "importer": "sprite-frame",
+      "uuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127@70d44",
+      "displayName": "",
+      "id": "70d44",
+      "name": "受击左下-3",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 401,
+        "width": 400,
+        "height": 400,
+        "rawWidth": 400,
+        "rawHeight": 400,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "6db7f847-652c-4c57-b423-7d5e98e80a4c@6c48a",
+        "atlasUuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "atlasTextureName": "左下-受击.png",
+    "format": 2,
+    "uuid": "c4e81e40-c1d3-4298-b5c3-e78473cac127",
+    "textureUuid": "6db7f847-652c-4c57-b423-7d5e98e80a4c@6c48a"
+  }
+}

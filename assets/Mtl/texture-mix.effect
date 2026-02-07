@@ -1,0 +1,286 @@
+// Copyright (c) 2017-2020 Xiamen Yaji Software Co., Ltd.
+CCEffect %{
+techniques:
+    - passes:
+          - vert: sprite-vs:vert
+            frag: sprite-fs:frag
+            depthStencilState:
+                depthTest: false
+                depthWrite: false
+            blendState:
+                targets:
+                    - blend: true
+                      blendSrc: src_alpha
+                      blendDst: one_minus_src_alpha
+                      blendDstAlpha: one_minus_src_alpha
+            rasterizerState:
+                cullMode: none
+            properties:
+                alphaThreshold: { value: 0.5 }
+                levelUpTexture:
+                    {
+                        value: white,
+                        editor:
+                            { tooltip: "升级图像", parent: USE_TEXTRUE_MIX },
+                    }
+                mixPercent:
+                    {
+                        value: 0.5,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "混合百分比",
+                                parent: USE_TEXTRUE_MIX,
+                            },
+                    }
+                innerLineThreshold:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "内环阈值",
+                                parent: USE_INNER_LINE,
+                            },
+                    }
+                innerLineWidth:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 0.075, 0.0001],
+                                slide: true,
+                                tooltip: "内环宽度",
+                                parent: USE_INNER_LINE,
+                            },
+                    }
+                innerLineColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor:
+                            {
+                                type: "color",
+                                tooltip: "内环颜色",
+                                parent: USE_INNER_LINE,
+                            },
+                    }
+
+                highLightThreshold:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "高光阈值",
+                                parent: USE_HIGH_LIGHT,
+                            },
+                    }
+                highlightDetectedColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor:
+                            {
+                                type: "color",
+                                tooltip: "高光检测颜色",
+                                parent: USE_HIGH_LIGHT,
+                            },
+                    }
+                maskCount:
+                    {
+                        value: 1,
+                        editor: { tooltip: "遮罩半径", parent: USE_MASK },
+                    }
+                maskCenter:
+                    {
+                        value: [0.5, 0.5, 1.0, 1.0],
+                        editor:
+                            {
+                                slide: true,
+                                range: [0, 1],
+                                step: 0.01,
+                                tooltip: "遮罩中心",
+                                parent: USE_MASK,
+                            },
+                    }
+                maskRadius:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "遮罩半径",
+                                parent: USE_MASK,
+                            },
+                    }
+
+                maskColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor:
+                            {
+                                type: "color",
+                                tooltip: "遮罩颜色",
+                                parent: USE_MASK,
+                            },
+                    }
+
+}%
+F
+CCProgram sprite-vs %{
+precision highp float;
+#include <builtin/uniforms/cc-global>
+#if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+#endif
+#if SAMPLE_FROM_RT
+    #include <common/common-define>
+#endif
+in vec3 a_position;
+in vec2 a_texCoord;
+in vec4 a_color;
+
+out vec4 color;
+out vec2 uv0;
+
+vec4 vert() {
+    vec4 pos = vec4(a_position, 1);
+    
+    #if USE_LOCAL
+        pos = cc_matWorld * pos;
+    #endif
+    
+    #if USE_PIXEL_ALIGNMENT
+        pos = cc_matView * pos;
+        pos.xyz = floor(pos.xyz);
+        pos = cc_matProj * pos;
+    #else
+        pos = cc_matViewProj * pos;
+    #endif
+    
+    uv0 = a_texCoord;
+    #if SAMPLE_FROM_RT
+        CC_HANDLE_RT_SAMPLE_FLIP(uv0);
+    #endif
+    color = a_color;
+    
+    return pos;
+}
+}%
+
+CCProgram sprite-fs %{
+precision highp float;
+#include <builtin/uniforms/cc-global>
+#include <builtin/internal/embedded-alpha>
+#include <builtin/internal/alpha-test>
+#include <common/common-define>
+
+in vec4 color;
+in vec2 uv0;
+
+#if USE_MASK
+    uniform Mask {
+        vec4 maskColor;
+        vec4 maskCenter;
+        int maskCount;
+        float maskRadius;
+    };
+#endif
+
+#if USE_TEXTURE
+    #pragma builtin(local)
+    layout(set = 2, binding = 12)uniform sampler2D cc_spriteTexture;
+    
+    #if USE_TEXTRUE_MIX
+        uniform sampler2D levelUpTexture;
+        uniform Prama {
+            float mixPercent;
+        };
+    #endif
+    
+    #if USE_INNER_LINE
+        uniform InnerLine {
+            vec4 innerLineColor;
+            float innerLineThreshold;
+            float innerLineWidth;
+        };
+    #endif
+    
+    #if USE_HIGH_LIGHT
+        uniform HighLight {
+            vec4 highlightDetectedColor;
+            float highLightThreshold;
+        };
+    #endif
+    
+#endif
+
+float sdCircle(in vec2 p, in float r)
+{
+    return length(p) - r;
+}
+
+vec4 frag() {
+    vec4 o = vec4(1, 1, 1, 1);
+    o *= color;
+    
+    #if USE_TEXTURE
+        o *= CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+        #if IS_GRAY
+            float gray = 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b;
+            o.r = o.g = o.b = gray;
+        #endif
+        
+    #endif
+    #if USE_TEXTRUE_MIX
+        vec4 mixPixel = texture(levelUpTexture, uv0);
+        o = mix(o, mixPixel, mixPercent);
+    #endif
+    
+    #if USE_INNER_LINE
+        
+        if (uv0.x > 0.02 && uv0.x < 0.98 && uv0.y > 0.02 && uv0.y < 0.98) {
+            
+            vec4 leftPixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(-innerLineWidth, 0.0));
+            vec4 rightPixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(innerLineWidth, 0.0));
+            vec4 abovePixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(0.0, innerLineWidth));
+            vec4 belowPixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(0.0, - innerLineWidth));
+            
+            if (distance(leftPixel, o) > innerLineThreshold ||
+            distance(rightPixel.rg, o.rg) > innerLineThreshold ||
+            distance(abovePixel.rg, o.rg) > innerLineThreshold ||
+            distance(belowPixel.rg, o.rg) > innerLineThreshold) {
+                o = innerLineColor;
+            }
+        }
+    #endif
+    
+    #if USE_HIGH_LIGHT && USE_TEXTURE
+        #if USE_TEXTURE
+            float iTime = cc_time.x;
+            if (distance(o, highlightDetectedColor) < highLightThreshold) {
+                o *= 1.5 + 0.3 * sin(iTime * 4.0);
+            }
+        #endif
+    #endif
+    
+    #if USE_MASK
+        #if USE_TEXTURE
+            o = mix(o, maskColor, smoothstep(0.0, 1.0, distance(uv0.xy, maskCenter.xy) / maskRadius));
+        #else
+            float d1 = sdCircle(maskCenter.xy - uv0.xy, maskRadius);
+            float d2 = sdCircle(maskCenter.zw - uv0.xy, maskRadius);
+            float d = (d1 + d2) / 2.0;
+            
+            o.a = min(o.a, o.a + d / maskRadius);
+            o = mix(o, maskColor, - d / maskRadius);
+        #endif
+    #endif
+    
+    // ALPHA_TEST(o);                                                                                                                                                                                                                                                                                                                                                        
+    return o;
+}
+}%

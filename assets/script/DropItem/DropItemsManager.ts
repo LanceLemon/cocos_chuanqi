@@ -15,7 +15,7 @@ export class DropItemsManager extends Component {
                 this.node.worldPosition
             ) < 200
         ) {
-            EventManager.Instance.emit(EVENT_ENUM.PLAYER_GET_BOX);
+            EventManager.Instance.emit(EVENT_ENUM.END_CARD_GUIDE);
             this.node.active = false;
         }
     }

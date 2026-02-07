@@ -36,7 +36,6 @@ export class StartManager extends Component {
         //初始化数据
 
         // await this.preLoadMain();
-        await EffectManager.Instance.init();
 
         this.Main.active = false;
     }
@@ -59,24 +58,25 @@ export class StartManager extends Component {
 
         this.scheduleOnce(() => {
             this.doYouWantToEntry();
-        }, 2);
+        }, 1);
     }
 
     doYouWantToEntry() {
-        this.doYouWantEntry.active = true;
+        this.scheduleOnce(() => {
+            this.doYouWantEntry.active = true;
+        }, 1);
+        this.node.getChildByName("Guide").active = false;
     }
 
     handleEntry() {
         EventManager.Instance.clear();
         // director.loadScene(SCENE_ENUM.Main);
         this.Main.active = true;
-        console.log("handleEntry");
+        this.doYouWantEntry.active = false;
     }
     handleEntryCancel() {
         this.doYouWantEntry.active = false;
     }
 
-    protected start(): void {
-        EffectManager.Instance.playBGM();
-    }
+    protected start(): void {}
 }

@@ -1,0 +1,508 @@
+// Copyright (c) 2017-2020 Xiamen Yaji Software Co., Ltd.
+CCEffect %{
+techniques:
+    - passes:
+          - vert: sprite-vs:vert
+            frag: sprite-fs:frag
+            depthStencilState:
+                depthTest: false
+                depthWrite: false
+            blendState:
+                targets:
+                    - blend: true
+                      blendSrc: src_alpha
+                      blendDst: one_minus_src_alpha
+                      blendDstAlpha: one_minus_src_alpha
+            rasterizerState:
+                cullMode: none
+            properties:
+                alphaThreshold: { value: 0.5 }
+                levelUpTexture:
+                    {
+                        value: white,
+                        editor:
+                            { tooltip: "升级图像", parent: USE_TEXTRUE_MIX },
+                    }
+                mixPercent:
+                    {
+                        value: 0.5,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "混合百分比",
+                                parent: USE_TEXTRUE_MIX,
+                            },
+                    }
+
+                outlineWidth:
+                    {
+                        value: 0.01,
+
+                        editor:
+                            {
+                                range: [0, 0.05, 0.0001],
+                                sldie: true,
+                                tooltip: "描边宽度",
+                            },
+                    }
+                outlineColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor: { type: color, tooltip: "描边颜色" },
+                    }
+                outlineIndensity: {
+                        value: 0.01,
+                        # target: outlineColor.a,
+                        editor:
+                            {
+                                range: [0, 16.0, 0.1],
+                                slide: true,
+                                tooltip: "描边强度",
+                            },
+                    }
+                innerLineThreshold:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "内环阈值",
+                                parent: USE_INNER_LINE,
+                            },
+                    }
+                innerLineWidth:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 0.075, 0.0001],
+                                slide: true,
+                                tooltip: "内环宽度",
+                                parent: USE_INNER_LINE,
+                            },
+                    }
+                innerLineColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor:
+                            {
+                                type: "color",
+                                tooltip: "内环颜色",
+                                parent: USE_INNER_LINE,
+                            },
+                    }
+
+                highLightThreshold:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "高光阈值",
+                                parent: USE_HIGH_LIGHT,
+                            },
+                    }
+                highlightDetectedColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor:
+                            {
+                                type: "color",
+                                tooltip: "高光检测颜色",
+                                parent: USE_HIGH_LIGHT,
+                            },
+                    }
+                maskCount:
+                    {
+                        value: 1,
+                        editor: { tooltip: "遮罩半径", parent: USE_MASK },
+                    }
+                maskCenter:
+                    {
+                        value: [0.5, 0.5, 1.0, 1.0],
+                        editor:
+                            {
+                                slide: true,
+                                range: [0, 1],
+                                step: 0.01,
+                                tooltip: "遮罩中心",
+                                parent: USE_MASK,
+                            },
+                    }
+                maskRadius:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                range: [0, 1, 0.01],
+                                slide: true,
+                                tooltip: "遮罩半径",
+                                parent: USE_MASK,
+                            },
+                    }
+
+                maskColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor:
+                            {
+                                type: "color",
+                                tooltip: "遮罩颜色",
+                                parent: USE_MASK,
+                            },
+                    }
+                plotLineColor:
+                    {
+                        value: [1, 1, 1, 1],
+                        editor:
+                            {
+                                type: "color",
+                                tooltip: "光线颜色",
+                                parent: USE_PLOT_LINE,
+                            },
+                    }
+                plotLineWidth:
+                    {
+                        value: 0.02,
+                        editor:
+                            {
+                                slide: true,
+                                range: [0, 1.0, 0.0001],
+                                tooltip: "光芒宽度",
+                                parent: USE_PLOT_LINE,
+                            },
+                    }
+                plotLineSlope:
+                    {
+                        value: 4.0,
+                        editor:
+                            {
+                                slide: true,
+                                range: [-10.0, 10.0, 0.0001],
+                                tooltip: "光芒斜率",
+                                parent: USE_PLOT_LINE,
+                            },
+                    }
+                plotLineSpeed:
+                    {
+                        value: 4.0,
+                        editor:
+                            {
+                                slide: true,
+                                range: [-10.0, 10.0, 0.0001],
+                                tooltip: "光芒移速",
+                                parent: USE_PLOT_LINE,
+                            },
+                    }
+                labelWaveSpeed:
+                    {
+                        value: 1.0,
+                        editor:
+                            {
+                                slide: true,
+                                range: [0.0, 10.0, 0.0001],
+                                tooltip: "字体起伏移速",
+                                parent: USE_LABEL_WAVE,
+                            },
+                    }
+                labelWaveStrength:
+                    {
+                        value: 0.01,
+                        editor:
+                            {
+                                slide: true,
+                                range: [0.0, 1.0, 0.0001],
+                                tooltip: "字体起伏强度",
+                                parent: USE_LABEL_WAVE,
+                            },
+                    }
+
+}%
+F
+CCProgram sprite-vs %{
+precision highp float;
+#include <builtin/uniforms/cc-global>
+#if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+#endif
+#if SAMPLE_FROM_RT
+    #include <common/common-define>
+#endif
+// 顶点参数                                                                                                                                                                                                                                                                                     
+in vec3 a_position;
+in vec2 a_texCoord;
+in vec4 a_color;
+
+in float a_rotateSpeed; // 旋转速度
+in vec2 a_rotateCenter; // 旋转中心
+in float a_clockwise; // 旋转方向
+in float a_distort; // 扭曲度
+
+// 输出给片元着色器的颜色和纹理坐标                                                                                                                                                                                                                                                                                    
+out vec4 color;
+out vec2 uv0;
+
+out float rotateSpeed; // 旋转速度
+out vec2 rotateCenter; // 旋转中心
+out float clockwise; // 旋转方向
+out float distort; // 扭曲度
+
+vec4 vert() {
+    vec4 pos = vec4(a_position, 1);
+    
+    #if USE_LOCAL
+        pos = cc_matWorld * pos;
+    #endif
+    
+    #if USE_PIXEL_ALIGNMENT
+        pos = cc_matView * pos;
+        pos.xyz = floor(pos.xyz);
+        pos = cc_matProj * pos;
+    #else
+        pos = cc_matViewProj * pos;
+    #endif
+    
+    uv0 = a_texCoord;
+    #if SAMPLE_FROM_RT
+        CC_HANDLE_RT_SAMPLE_FLIP(uv0);
+    #endif
+    color = a_color;
+    
+    // 旋转参数                                                                                                                                                                                                                                                                  
+    rotateSpeed = a_rotateSpeed;
+    rotateCenter = a_rotateCenter;
+    clockwise = a_clockwise;
+    distort = a_distort;
+    
+    return pos;
+}
+}%
+
+CCProgram sprite-fs %{
+precision highp float;
+#include <builtin/uniforms/cc-global>
+#include <builtin/internal/embedded-alpha>
+#include <builtin/internal/alpha-test>
+#include <common/common-define>
+
+in vec4 color;
+in vec2 uv0;
+
+#if USE_ROTATE
+    in vec2 rotateCenter;
+    in float rotateSpeed;
+    in float clockwise;
+    in float distort;
+#endif
+
+#if USE_MASK
+    uniform Mask {
+        vec4 maskColor;
+        vec4 maskCenter;
+        int maskCount;
+        float maskRadius;
+    };
+#endif
+
+#if USE_OUTLINE
+    uniform Outline {
+        vec4 outlineColor;
+        float outlineWidth;
+        float outlineIndensity;
+    };
+#endif
+
+#if USE_LABEL_WAVE
+    uniform LabelWave {
+        float labelWaveStrength;
+        float labelWaveSpeed;
+    };
+    
+#endif
+
+#if USE_TEXTURE
+    #pragma builtin(local)
+    layout(set = 2, binding = 12)uniform sampler2D cc_spriteTexture;
+    
+    #if USE_TEXTRUE_MIX
+        uniform sampler2D levelUpTexture;
+        uniform Prama {
+            float mixPercent;
+        };
+    #endif
+    
+    #if USE_INNER_LINE
+        uniform InnerLine {
+            vec4 innerLineColor;
+            float innerLineThreshold;
+            float innerLineWidth;
+        };
+    #endif
+    
+    #if USE_HIGH_LIGHT
+        uniform HighLight {
+            vec4 highlightDetectedColor;
+            float highLightThreshold;
+        };
+    #endif
+    
+    #if USE_PLOT_LINE
+        uniform PlotLine {
+            vec4 plotLineColor;
+            float plotLineWidth;
+            float plotLineSlope;
+            float plotLineSpeed;
+        };
+        
+        float soft_plot(vec2 st, float pct) {
+            return smoothstep(pct - plotLineWidth, pct, st.y) - smoothstep(pct, pct + plotLineWidth, st.y);
+        }
+        
+        float mirror_plot(vec2 st, float pct) {
+            return step(pct - plotLineWidth, st.y) - step(pct + plotLineWidth, st.y);
+        }
+    #endif
+    
+#endif
+
+float sdCircle(in vec2 p, in float r)
+{
+    return length(p) - r;
+}
+
+vec4 frag() {
+    vec4 o = vec4(1, 1, 1, 1);
+    o *= color;
+    
+    #if USE_TEXTURE
+        
+        o *= CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+        
+        #if USE_ROTATE
+            float angle = sign(clockwise) * cc_time.x * rotateSpeed; // 控制旋转速度
+            float cosA = cos(angle);
+            float sinA = sin(angle);
+            mat2 rotation = mat2(cosA, - sinA, sinA, cosA);
+            vec2 uv1 = uv0 - rotateCenter; // 平移到旋转中心点
+            uv1 = rotation * uv1; // 应用旋转变换
+            uv1 += rotateCenter; // 平移回到原点
+            uv1 = clamp(uv1, vec2(0), vec2(1)); // 防止旋转后超出纹理范围
+            
+            o = CCSampleWithAlphaSeparated(cc_spriteTexture, uv1);
+            
+        #endif
+        
+        #if USE_LABEL_WAVE
+            vec2 uv2 = uv0;
+            if (uv2.x > 0.0 && uv2.x < 0.4175) {
+                uv2.y += sin(cc_time.x * labelWaveSpeed + 0.5) * labelWaveStrength;
+                
+            }
+            if (uv2.x > 0.4175 && uv2.x < 0.65) {
+                uv2.y += sin(cc_time.x * labelWaveSpeed + 1.0) * labelWaveStrength;
+                
+            }
+            if (uv2.x > 0.65 && uv2.x < 1.0) {
+                uv2.y += sin(cc_time.x * labelWaveSpeed + 1.5) * labelWaveStrength;
+                
+            }
+            o = CCSampleWithAlphaSeparated(cc_spriteTexture, uv2);
+        #endif
+        
+        #if IS_GRAY
+            float gray = 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b;
+            o.r = o.g = o.b = gray;
+        #endif
+    #endif
+    
+    #if USE_TEXTRUE_MIX
+        vec4 mixPixel = texture(levelUpTexture, uv0);
+        o = mix(o, mixPixel, mixPercent);
+    #endif
+    
+    #if USE_HIGH_LIGHT
+        #if USE_TEXTURE
+            float iTime = cc_time.x;
+            if (distance(o, highlightDetectedColor) < highLightThreshold) {
+                o *= 1.5 + 0.3 * sin(iTime * 4.0);
+            }
+        #endif
+    #endif
+    
+    #if USE_OUTLINE
+        
+        // 计算周围像素的 alpha 值                                                                                                                                                                                                                                                                                                                                                                                       
+        float alphaLeft = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(outlineWidth, 0)).a;
+        float alphaRight = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 - vec2(outlineWidth, 0)).a;
+        float alphaTop = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(0, outlineWidth)).a;
+        float alphaBottom = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 - vec2(0, outlineWidth)).a;
+        
+        float alphaLeftTop = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(outlineWidth, outlineWidth)).a;
+        float alphaRightTop = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(-outlineWidth, outlineWidth)).a;
+        float alphaRightBottom = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(-outlineWidth, - outlineWidth)).a;
+        float alphaLeftBottom = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(outlineWidth, - outlineWidth)).a;
+        
+        // 计算描边的 alpha 值                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+        float outlineAlpha = (alphaLeft + alphaRight + alphaTop + alphaBottom + alphaLeftTop + alphaRightTop + alphaRightBottom + alphaLeftBottom) / 8.0;
+        
+        vec4 finalColor = mix(outlineColor, o, o.a);
+        finalColor.a = outlineAlpha * outlineIndensity ;
+        
+        o = finalColor;
+        
+    #endif
+    
+    #if USE_INNER_LINE
+        
+        if (uv0.x > 0.02 && uv0.x < 0.98 && uv0.y > 0.02 && uv0.y < 0.98) {
+            
+            vec4 leftPixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(-innerLineWidth, 0.0));
+            vec4 rightPixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(innerLineWidth, 0.0));
+            vec4 abovePixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(0.0, innerLineWidth));
+            vec4 belowPixel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0 + vec2(0.0, - innerLineWidth));
+            
+            if (distance(leftPixel, o) > innerLineThreshold ||
+            distance(rightPixel.rg, o.rg) > innerLineThreshold ||
+            distance(abovePixel.rg, o.rg) > innerLineThreshold ||
+            distance(belowPixel.rg, o.rg) > innerLineThreshold) {
+                o = innerLineColor;
+            }
+        }
+    #endif
+    
+    #if USE_MASK
+        #if USE_TEXTURE
+            o = mix(o, maskColor, smoothstep(0.0, 1.0, distance(uv0.xy, maskCenter.xy) / maskRadius));
+        #else
+            float d1 = sdCircle(maskCenter.xy - uv0.xy, maskRadius);
+            float d2 = sdCircle(maskCenter.zw - uv0.xy, maskRadius);
+            float d = (d1 + d2) / 2.0;
+            
+            o.a = min(o.a, o.a + d / maskRadius);
+            o = mix(o, maskColor, - d / maskRadius);
+        #endif
+    #endif
+    
+    #if USE_PLOT_LINE
+        #if USE_PLOT_LINE_MOVE
+            vec2 st = vec2(fract(uv0.x - cc_time.x * plotLineSpeed), uv0.y);
+            float y = st.x - plotLineWidth / plotLineSlope;
+        #else
+            vec2 st = uv0;
+            float y = st.x;
+        #endif
+        #if USE_SOFT_LIGHT
+            float pct = soft_plot(st, y * plotLineSlope);
+            o.rgb = mix(o.rgb, plotLineColor.rgb, pct * plotLineColor.a * (1.0 - uv0.y));
+        #else
+            float pct = mirror_plot(st, y * plotLineSlope);
+            o.rgb = mix(o.rgb, plotLineColor.rgb, pct * plotLineColor.a * (1.0 - uv0.y));
+        #endif
+    #endif
+    
+    return o;
+}
+}%

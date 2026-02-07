@@ -42,6 +42,8 @@ export class ZombieStateMachine extends StateMachine {
         this.params.set(STATE_PARAM.IDLE, getInitParamsTrigger());
         this.params.set(STATE_PARAM.HURT, getInitParamsTrigger());
         this.params.set(STATE_PARAM.DEAD, getInitParamsTrigger());
+        this.params.set(STATE_PARAM.ATTACK, getInitParamsTrigger());
+        this.params.set(STATE_PARAM.WALK, getInitParamsTrigger());
     }
 
     initStateMachines() {
@@ -51,11 +53,19 @@ export class ZombieStateMachine extends StateMachine {
         );
         this.stateMachines.set(
             STATE_PARAM.HURT,
-            new State(this, STATE_PARAM.HURT, AnimationClip.WrapMode.Loop)
+            new State(this, STATE_PARAM.HURT, AnimationClip.WrapMode.Normal)
         );
         this.stateMachines.set(
             STATE_PARAM.DEAD,
             new State(this, STATE_PARAM.DEAD, AnimationClip.WrapMode.Normal)
+        );
+        this.stateMachines.set(
+            STATE_PARAM.ATTACK,
+            new State(this, STATE_PARAM.ATTACK, AnimationClip.WrapMode.Normal)
+        );
+        this.stateMachines.set(
+            STATE_PARAM.WALK,
+            new State(this, STATE_PARAM.WALK, AnimationClip.WrapMode.Loop)
         );
     }
 
@@ -91,11 +101,23 @@ export class ZombieStateMachine extends StateMachine {
                     );
                     break;
                 }
+                if (this.getPrams(STATE_PARAM.ATTACK)) {
+                    this.currentState = this.stateMachines.get(
+                        STATE_PARAM.ATTACK
+                    );
+                    break;
+                }
 
                 //可转到MOVE,优先级最低
                 if (this.getPrams(STATE_PARAM.HURT)) {
                     this.currentState = this.stateMachines.get(
                         STATE_PARAM.HURT
+                    );
+                    break;
+                }
+                if (this.getPrams(STATE_PARAM.WALK)) {
+                    this.currentState = this.stateMachines.get(
+                        STATE_PARAM.WALK
                     );
                     break;
                 }
@@ -114,16 +136,37 @@ export class ZombieStateMachine extends StateMachine {
                     break;
                 }
 
-            case this.stateMachines.get(STATE_PARAM.DEAD):
+            case this.stateMachines.get(STATE_PARAM.ATTACK):
+                if (this.getPrams(STATE_PARAM.DEAD)) {
+                    this.currentState = this.stateMachines.get(
+                        STATE_PARAM.DEAD
+                    );
+                    break;
+                }
                 if (this.getPrams(STATE_PARAM.IDLE)) {
                     this.currentState = this.stateMachines.get(
                         STATE_PARAM.IDLE
                     );
                     break;
                 }
-
                 break;
 
+            case this.stateMachines.get(STATE_PARAM.DEAD):
+                break;
+
+            case this.stateMachines.get(STATE_PARAM.WALK):
+                if (this.getPrams(STATE_PARAM.ATTACK)) {
+                    this.currentState = this.stateMachines.get(
+                        STATE_PARAM.ATTACK
+                    );
+                    break;
+                }
+                if (!this.getPrams(STATE_PARAM.WALK)) {
+                    this.currentState = this.stateMachines.get(
+                        STATE_PARAM.IDLE
+                    );
+                    break;
+                }
             default:
                 this.currentState = this.stateMachines.get(STATE_PARAM.IDLE);
                 break;

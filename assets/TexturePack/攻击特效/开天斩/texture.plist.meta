@@ -1,0 +1,201 @@
+{
+  "ver": "1.0.8",
+  "importer": "sprite-atlas",
+  "imported": true,
+  "uuid": "69d396c1-708c-4fd9-9305-3c325809ff4e",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {
+    "1cd52": {
+      "importer": "sprite-frame",
+      "uuid": "69d396c1-708c-4fd9-9305-3c325809ff4e@1cd52",
+      "displayName": "",
+      "id": "1cd52",
+      "name": "烈焰开天斩_6_00000",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 540,
+        "height": 540,
+        "rawWidth": 540,
+        "rawHeight": 540,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "ce5ba5e0-84fa-46a0-8153-a4b4403b6e0a@6c48a",
+        "atlasUuid": "69d396c1-708c-4fd9-9305-3c325809ff4e",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "62e06": {
+      "importer": "sprite-frame",
+      "uuid": "69d396c1-708c-4fd9-9305-3c325809ff4e@62e06",
+      "displayName": "",
+      "id": "62e06",
+      "name": "烈焰开天斩_6_00001",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 540,
+        "height": 540,
+        "rawWidth": 540,
+        "rawHeight": 540,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "ce5ba5e0-84fa-46a0-8153-a4b4403b6e0a@6c48a",
+        "atlasUuid": "69d396c1-708c-4fd9-9305-3c325809ff4e",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "2f18d": {
+      "importer": "sprite-frame",
+      "uuid": "69d396c1-708c-4fd9-9305-3c325809ff4e@2f18d",
+      "displayName": "",
+      "id": "2f18d",
+      "name": "烈焰开天斩_6_00002",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 540,
+        "height": 540,
+        "rawWidth": 540,
+        "rawHeight": 540,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "ce5ba5e0-84fa-46a0-8153-a4b4403b6e0a@6c48a",
+        "atlasUuid": "69d396c1-708c-4fd9-9305-3c325809ff4e",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "8d23c": {
+      "importer": "sprite-frame",
+      "uuid": "69d396c1-708c-4fd9-9305-3c325809ff4e@8d23c",
+      "displayName": "",
+      "id": "8d23c",
+      "name": "烈焰开天斩_6_00003",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 541,
+        "trimY": 0,
+        "width": 540,
+        "height": 540,
+        "rawWidth": 540,
+        "rawHeight": 540,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "ce5ba5e0-84fa-46a0-8153-a4b4403b6e0a@6c48a",
+        "atlasUuid": "69d396c1-708c-4fd9-9305-3c325809ff4e",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "atlasTextureName": "texture.png",
+    "format": 2,
+    "uuid": "69d396c1-708c-4fd9-9305-3c325809ff4e",
+    "textureUuid": "ce5ba5e0-84fa-46a0-8153-a4b4403b6e0a@6c48a"
+  }
+}

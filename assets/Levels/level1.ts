@@ -28,25 +28,24 @@ const itemSourceMap: Record<ITEM_NAME, ITEM_SRC> = {
     [ITEM_NAME.red_paper]: ITEM_SRC.red_paper,
     [ITEM_NAME.demon_resistance]: ITEM_SRC.demon_resistance,
     [ITEM_NAME.skull_box]: ITEM_SRC.skull_box,
-    [ITEM_NAME.suit_Christmas_1]: ITEM_SRC.suit_Christmas_1,
-    [ITEM_NAME.suit_Christmas_2]: ITEM_SRC.suit_Christmas_2,
-    [ITEM_NAME.suit_Christmas_3]: ITEM_SRC.suit_Christmas_3,
+    [ITEM_NAME.suit_1]: ITEM_SRC.suit_1,
+    [ITEM_NAME.suit_2]: ITEM_SRC.suit_2,
+    [ITEM_NAME.suit_3]: ITEM_SRC.suit_3,
+    [ITEM_NAME.suit_4]: ITEM_SRC.suit_4,
 };
 
 // 获取除套装外的所有物品名称
 const nonSuitItems = Object.keys(itemSourceMap).filter(
     (item) =>
-        item !== ITEM_NAME.suit_Christmas_1 &&
-        item !== ITEM_NAME.suit_Christmas_2 &&
-        item !== ITEM_NAME.suit_Christmas_3
+        item !== ITEM_NAME.suit_1 &&
+        item !== ITEM_NAME.suit_2 &&
+        item !== ITEM_NAME.suit_3 &&
+        item !== ITEM_NAME.suit_4,
 ) as ITEM_NAME[];
 
 // 随机生成等级
 const getRandomRank = (): EQUIPMENT_RANK => {
     const ranks = [
-        EQUIPMENT_RANK.POOR,
-        EQUIPMENT_RANK.COMMON,
-        EQUIPMENT_RANK.UNCOMMON,
         EQUIPMENT_RANK.RARE,
         EQUIPMENT_RANK.EPIC,
         EQUIPMENT_RANK.LEGENDARY,
@@ -56,9 +55,10 @@ const getRandomRank = (): EQUIPMENT_RANK => {
 
 // 套装物品列表
 const suitItems: ITEM_NAME[] = [
-    ITEM_NAME.suit_Christmas_3,
-    ITEM_NAME.suit_Christmas_2,
-    ITEM_NAME.suit_Christmas_1,
+    ITEM_NAME.suit_1,
+    ITEM_NAME.suit_2,
+    ITEM_NAME.suit_3,
+    ITEM_NAME.suit_4,
 ];
 
 // 生成40个随机物品
@@ -84,11 +84,12 @@ const generateRandomItems = () => {
 
     // 在指定位置插入套装物品
     // 插入到第10、20、30位置（索引从0开始）
-    const suitPositions = [10, 20, 30];
+    const suitPositions = [10, 20, 30, 40];
     const suitRank = [
-        EQUIPMENT_RANK.LEGENDARY,
-        EQUIPMENT_RANK.EPIC,
         EQUIPMENT_RANK.RARE,
+        EQUIPMENT_RANK.EPIC,
+        EQUIPMENT_RANK.LEGENDARY,
+        EQUIPMENT_RANK.LEGENDARY,
     ];
 
     // 从后往前插入，避免索引变化影响
@@ -110,244 +111,7 @@ const generateRandomItems = () => {
     return items;
 };
 
-const itemsInfo = [
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.SUIT,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.bro_spring,
-        type: EQUIPMENT_TYPE.RING,
-    },
-    {
-        itemName: ITEM_NAME.coin,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.coin,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.demon_resistance,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.coin,
-        description: "金币",
-        price: 1,
-        imageSrc: ITEM_SRC.coin,
-        type: ITEM_TYPE.COIN,
-        rank: EQUIPMENT_RANK.EPIC,
-    },
-    {
-        itemName: ITEM_NAME.suit_Christmas_1,
-        description: "圣诞套装1",
-        price: 1,
-        imageSrc: ITEM_SRC.suit_Christmas_1,
-        type: EQUIPMENT_TYPE.SUIT,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.water,
-        description: "水晶",
-        price: 0.5,
-        imageSrc: ITEM_SRC.water,
-        type: ITEM_TYPE.CRYSTAL,
-        rank: EQUIPMENT_RANK.COMMON,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.coin,
-        description: "金币",
-        price: 1,
-        imageSrc: ITEM_SRC.coin,
-        type: ITEM_TYPE.COIN,
-        rank: EQUIPMENT_RANK.EPIC,
-    },
-    {
-        itemName: ITEM_NAME.suit_Christmas_2,
-        description: "圣诞套装2",
-        price: 1,
-        imageSrc: ITEM_SRC.suit_Christmas_2,
-        type: EQUIPMENT_TYPE.SUIT,
-        rank: EQUIPMENT_RANK.EPIC,
-    },
-    {
-        itemName: ITEM_NAME.water,
-        description: "水晶",
-        price: 0.5,
-        imageSrc: ITEM_SRC.water,
-        type: ITEM_TYPE.CRYSTAL,
-        rank: EQUIPMENT_RANK.COMMON,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.blue_ring,
-        description: "神秘戒指",
-        price: 0.5,
-        imageSrc: ITEM_SRC.blue_ring,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.box,
-        description: "神秘box",
-        price: 999,
-        imageSrc: ITEM_SRC.box,
-        type: EQUIPMENT_TYPE.RING,
-        rank: EQUIPMENT_RANK.RARE,
-    },
-    {
-        itemName: ITEM_NAME.coin,
-        description: "金币",
-        price: 1,
-        imageSrc: ITEM_SRC.coin,
-        type: ITEM_TYPE.COIN,
-        rank: EQUIPMENT_RANK.EPIC,
-    },
-    {
-        itemName: ITEM_NAME.suit_Christmas_3,
-        description: "圣诞套装3",
-        price: 1,
-        imageSrc: ITEM_SRC.suit_Christmas_3,
-        type: EQUIPMENT_TYPE.SUIT,
-        rank: EQUIPMENT_RANK.LEGENDARY,
-    },
-    {
-        itemName: ITEM_NAME.coin,
-        description: "金币",
-        price: 1,
-        imageSrc: ITEM_SRC.coin,
-        type: ITEM_TYPE.COIN,
-        rank: EQUIPMENT_RANK.EPIC,
-    },
-];
+const itemsInfo = [];
 
 const level: ILevel = {
     // itemsInfo: itemsInfo,

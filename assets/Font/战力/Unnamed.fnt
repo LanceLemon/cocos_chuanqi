@@ -1,0 +1,17 @@
+info face="force-yellow" size=72 bold=0 italic=0 charset="32,48-57,21147,25112" unicode=1 stretchH=100 smooth=1 aa=1 padding=1,1,1,1 spacing=1,1 outline=0
+common lineHeight=72 base=63 scaleW=131 scaleH=122 pages=1 packed=0 alphaChnl=0 redChnl=4 greenChnl=4 blueChnl=4
+page id=0 file="Unnamed.png"
+chars count=13
+char id=32 x=0 y=0 width=0 height=0 xoffset=0 yoffset=0 xadvance=21 page=0 chnl=15
+char id=48 x=46 y=74 width=29 height=35 xoffset=-1 yoffset=-1 xadvance=27 page=0 chnl=15
+char id=49 x=106 y=73 width=19 height=35 xoffset=-1 yoffset=-1 xadvance=17 page=0 chnl=15
+char id=50 x=0 y=86 width=29 height=36 xoffset=-1 yoffset=-1 xadvance=27 page=0 chnl=15
+char id=51 x=76 y=0 width=29 height=35 xoffset=-1 yoffset=-1 xadvance=27 page=0 chnl=15
+char id=52 x=46 y=0 width=29 height=36 xoffset=-1 yoffset=-1 xadvance=27 page=0 chnl=15
+char id=53 x=46 y=37 width=29 height=36 xoffset=-1 yoffset=-1 xadvance=27 page=0 chnl=15
+char id=54 x=106 y=0 width=25 height=36 xoffset=-1 yoffset=-1 xadvance=23 page=0 chnl=15
+char id=55 x=76 y=36 width=27 height=36 xoffset=-1 yoffset=-1 xadvance=25 page=0 chnl=15
+char id=56 x=76 y=73 width=27 height=35 xoffset=-1 yoffset=-1 xadvance=25 page=0 chnl=15
+char id=57 x=106 y=37 width=25 height=35 xoffset=-1 yoffset=-1 xadvance=23 page=0 chnl=15
+char id=21147 x=0 y=43 width=44 height=42 xoffset=-1 yoffset=-1 xadvance=42 page=0 chnl=15
+char id=25112 x=0 y=0 width=45 height=42 xoffset=-1 yoffset=-1 xadvance=43 page=0 chnl=15

@@ -10,6 +10,7 @@ import {
 } from "db://assets/Enums";
 import DataManager from "db://assets/RunTime/DataManager";
 import EffectManager from "db://assets/RunTime/EffectManager";
+import { AudioMgr } from "db://assets/RunTime/AudioManager";
 @ccclass("PlayerAttackCheck")
 export class PlayerAttackCheck extends Component {
     attackRadius = DataManager.playerAttackRadius;
@@ -23,7 +24,7 @@ export class PlayerAttackCheck extends Component {
 
     attackEfect() {
         this.attackEffect.play();
-        EffectManager.Instance.playAudio(AUDIO.attack);
+        AudioMgr.inst.playOneShot("Audio/daokanyinxiao");
     }
 
     checkPlayerAttack(): void {

@@ -66,7 +66,7 @@ export class Equipment extends Component implements IEquipment {
         type && (this.type = type);
         rank && (this.equipmentRank = rank);
 
-        this._sprite = this.addComponent(Sprite);
+        this._sprite = this.getComponent(Sprite);
         this._sprite.spriteFrame = image;
     }
 }

@@ -11,6 +11,10 @@ import {
     physics,
     Input,
     EventTouch,
+    ProgressBar,
+    RichText,
+    tween,
+    Tween,
 } from "cc";
 const { ccclass, property } = _decorator;
 import {
@@ -26,13 +30,19 @@ import DataManager from "../../RunTime/DataManager";
 import IEnemy from "../../Base/IEnemy";
 import { ZombieStateMachine } from "db://assets/script/Enemy/ZombieStateMachine";
 import EffectManager from "db://assets/RunTime/EffectManager";
+import { AudioMgr } from "db://assets/RunTime/AudioManager";
+import { Player } from "db://assets/script/Player/Player";
 
 @ccclass("Enemy")
 export class Enemy extends Component implements IEnemy {
     @property(Prefab)
     coinPrefab: Prefab = null!;
 
+    @property(Node)
+    target: Node = null!;
+
     _rotateDir: Vec3 = new Vec3();
+    _hpBar: ProgressBar = null!;
 
     speed: number = 100;
     canMove: boolean = true;
@@ -53,8 +63,30 @@ export class Enemy extends Component implements IEnemy {
     fsm: ZombieStateMachine = null;
 
     @property(CCInteger)
-    _hp: number = 3;
-    maxHp: number = 3;
+    _hp: number = 996000000;
+    maxHp: number = 996000000;
+
+    _moveTween: Tween<Node> | null = null;
+
+    set HP(value: number) {
+        this._hp = Math.floor(value);
+        if (this._hp <= 0) {
+            this._hp = 0;
+            this.die();
+        }
+
+        this._hpBar.progress = this._hp / this.maxHp;
+        this.node
+            .getChildByName("HP_Bar")
+            .getChildByName("HP_Value")
+            .getComponent(
+                RichText
+            ).string = `<outline color=black width=2><color=#ffffff>${this.HP}/${this.maxHp}</color></outline>`;
+    }
+
+    get HP(): number {
+        return this._hp;
+    }
 
     constructor(enemyType: ENTITY_TYPE) {
         super();
@@ -62,25 +94,63 @@ export class Enemy extends Component implements IEnemy {
     }
 
     protected onLoad(): void {
+        this._hpBar = this.node
+            .getChildByName("HP_Bar")
+            .getComponent(ProgressBar);
+
         this.init();
         this.fsm = this.node.addComponent(ZombieStateMachine);
         this.fsm.init();
     }
     start() {
         EventManager.Instance.on(EVENT_ENUM.GAME_OVER, this.GameOver, this);
-        this.fsm.setPrams(STATE_PARAM.IDLE, {
-            type: FSM_PARAM_TYPE.TRIGGER,
-            value: true,
-        });
+
+        this.node.on(Input.EventType.TOUCH_START, this.onTouchStart, this);
+
+        EventManager.Instance.on(
+            EVENT_ENUM.PLAYER_AUTO_ATTACK,
+            (player: Player) => {
+                DataManager.Instance.enemyAutoAttackTarget = player;
+                this.autoAttack(player);
+
+                console.warn("enemy attack player");
+            }
+        );
+        // let callBack = () => {
+        //     EventManager.Instance.emit(EVENT_ENUM.CAMERA_SHAKE);
+        // };
+        // this._moveTween = tween(this.node)
+        //     .call(() => {
+        //         this.fsm.setPrams(STATE_PARAM.WALK, {
+        //             type: FSM_PARAM_TYPE.TRIGGER,
+        //             value: true,
+        //         });
+
+        //         this.schedule(callBack, 0.5);
+        //     })
+        //     .to(2, { worldPosition: this.target.worldPosition })
+        //     .call(() => {
+        //         this.fsm.setPrams(STATE_PARAM.WALK, {
+        //             type: FSM_PARAM_TYPE.TRIGGER,
+        //             value: false,
+        //         });
+
+        //         this.node.on(
+        //             Input.EventType.TOUCH_START,
+        //             this.onTouchStart,
+        //             this
+        //         );
+
+        //         this.unschedule(callBack);
+        //     })
+        //     .start();
     }
 
     //注意因为受nodepool管理,要记得在Nodepool.get时重置状态
     protected onEnable(): void {
-        this._hp = this.maxHp;
+        this.HP = this.maxHp;
         this.canMove = true;
         this.isAlive = true;
-
-        this.node.on(Input.EventType.TOUCH_START, this.onTouchStart, this);
 
         this.fsm.setPrams(STATE_PARAM.IDLE, {
             type: FSM_PARAM_TYPE.TRIGGER,
@@ -92,9 +162,11 @@ export class Enemy extends Component implements IEnemy {
             (playerPos: Vec3, attackRadius: number) => {
                 const dis = Vec3.distance(this.node.worldPosition, playerPos);
                 if (dis < attackRadius) {
-                    this.getDamage(1);
+                    this.getDamage(
+                        Math.floor(Math.random() * 10000000 + 99999999)
+                    );
                 } else {
-                    console.log("no attack with distance", dis);
+                    // console.log("no attack with distance", dis);
                 }
             }
         );
@@ -117,8 +189,8 @@ export class Enemy extends Component implements IEnemy {
         const touchPos = event.getUILocation();
         EffectManager.Instance.playClick(touchPos);
         const targetPos = new Vec3(
-            this.node.worldPosition.x - 64,
-            this.node.worldPosition.y - 128,
+            this.node.worldPosition.x - 240,
+            this.node.worldPosition.y - 80,
             0
         );
 
@@ -128,6 +200,10 @@ export class Enemy extends Component implements IEnemy {
             EventManager.Instance.emit(EVENT_ENUM.PLAYER_AUTO_ATTACK, this);
         }
 
+        const arrow = this.node.getChildByName("Arrow") || null;
+        arrow && (arrow.active = false);
+        this.node.getChildByName("Guide").active = false;
+
         this.node.off(Input.EventType.TOUCH_START, this.onTouchStart, this);
     }
 
@@ -136,28 +212,69 @@ export class Enemy extends Component implements IEnemy {
     moving(deltaTime: number, speed: number = 5) {
         if (!this.canMove) return;
         this.isMoving = true;
+
+        this.fsm.setPrams(STATE_PARAM.WALK, {
+            type: FSM_PARAM_TYPE.TRIGGER,
+            value: true,
+        });
     }
 
     stopMoving(): void {
         this.isMoving = false;
-    }
 
-    attack(): void {}
-
-    getDamage(num: number): void {
-        if (!this.canGetHurt) return;
-
-        this._hp -= num;
-        if (this._hp <= 0) {
-            this._hp = 0;
-            this.die();
-        }
-        this.showDamage(num);
-
-        this.fsm.setPrams(STATE_PARAM.HURT, {
+        this.fsm.setPrams(STATE_PARAM.IDLE, {
             type: FSM_PARAM_TYPE.TRIGGER,
             value: true,
         });
+    }
+
+    attack(): void {
+        const that = this;
+        if (!this.canAttack) return;
+
+        // 自动攻击模式下攻击距离超出攻击范围,则不进行攻击
+        if (
+            DataManager.Instance.enemyAutoAttackTarget &&
+            Vec3.distance(
+                this.node.worldPosition,
+                DataManager.Instance.enemyAutoAttackTarget.node.worldPosition
+            ) > this.attackRadius
+        ) {
+            console.warn("ennemy attack out of range");
+            return;
+        }
+
+        // 攻击时停止移动
+        this.stopMoving();
+
+        // 攻击动画切换
+        this.fsm.setPrams(STATE_PARAM.ATTACK, {
+            type: FSM_PARAM_TYPE.TRIGGER,
+            value: true,
+        });
+    }
+
+    autoAttack(enemy: Player): void {
+        this.schedule(this.attack, 0.3);
+    }
+
+    stopAutoAttack(): void {
+        this.unschedule(this.attack);
+    }
+
+    _damageIndex = 0;
+    _damageValues: number[] = [3578, 2778, 3578];
+    getDamage(num?: number): void {
+        if (!this.canGetHurt) return;
+
+        this.HP -= num || this._damageValues[this._damageIndex];
+
+        this.showDamage(num);
+
+        // this.fsm.setPrams(STATE_PARAM.HURT, {
+        //     type: FSM_PARAM_TYPE.TRIGGER,
+        //     value: true,
+        // });
     }
 
     doDamage(): void {}
@@ -173,15 +290,16 @@ export class Enemy extends Component implements IEnemy {
             DataManager.Instance.playerAutoAttackTarget = null;
             EventManager.Instance.emit(EVENT_ENUM.PLAYER_ATTACK_STOP);
         }
-        const arrow = this.node.getChildByName("Arrow") || null;
-        arrow && (arrow.active = false);
+
         // 掉落物品
         EffectManager.Instance.dropItems();
         //玩家升级
         EventManager.Instance.emit(EVENT_ENUM.LEVEL_UP);
+        //
+        EventManager.Instance.emit(EVENT_ENUM.WAVE, this.node.worldPosition);
 
         // 播放音效
-        EffectManager.Instance.playAudio(AUDIO.enemyDead);
+        AudioMgr.inst.playOneShot("Audio/guaiwusiwang");
         // 播放死亡动画
         this.fsm.setPrams(STATE_PARAM.DEAD, {
             type: FSM_PARAM_TYPE.TRIGGER,
@@ -194,7 +312,10 @@ export class Enemy extends Component implements IEnemy {
     }
 
     showDamage(num: number): void {
-        EffectManager.Instance.creatDamageNumAt(this.node.worldPosition, num);
+        EffectManager.Instance.creatDamageNumPrefabAt(
+            this.node.worldPosition,
+            num
+        );
     }
 
     GameOver(): void {

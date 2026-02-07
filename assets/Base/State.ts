@@ -30,11 +30,12 @@ export default class State {
         if (!this.animationClip) {
             console.error(`动画不存在:${this.path}`);
         } else {
-            // console.log(`player动画已加载:${this.path}`);
+            console.log(`动画已加载:${this.path}`);
         }
     }
     run() {
         this.fsm.animationCom.defaultClip = this.animationClip;
         this.fsm.animationCom.play();
+        // console.log(`player动画开始播放:${this.path}`);
     }
 }

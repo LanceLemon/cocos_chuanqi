@@ -15,9 +15,6 @@ export enum EQUIPMENT_TYPE {
     SUIT = "SUIT", //套装
 }
 export enum EQUIPMENT_RANK {
-    POOR,
-    COMMON,
-    UNCOMMON,
     RARE,
     EPIC,
     LEGENDARY,
@@ -98,6 +95,9 @@ export enum EVENT_ENUM {
     CARD_MATCH = "CARD_MATCH",
     CARD_DISMATCH = "CARD_DISMATCH",
 
+    NEW_ITEM_REQUEST = "NEW_ITEM_REQUEST",
+    NEW_ITEM_RESPONSE = "NEW_ITEM_RESPONSE",
+
     BLOCK_TOUCH_EVENT = "BLOCK_TOUCH_EVENT",
     UNBLOCK_TOUCH_EVENT = "UNBLOCK_TOUCH_EVENT",
     GENERATE_GUIDE = "GENERATE_GUIDE",
@@ -117,12 +117,24 @@ export enum EVENT_ENUM {
 
     LEVEL_UP = "LEVEL_UP",
 
+    ENEMY_ATTACK_CHECK = "ENEMY_ATTACK_CHECK",
+    ENEMY_AUTO_ATTACK = "ENEMY_AUTO_ATTACK",
+
     PLAYER_HP_CHANGE = "PLAYER_HP_CHANGE",
     PLAYER_ATTACK_CHECK = "PLAYER_ATTACK_CHECK",
     PLAYER_MOVE = "PLAYER_MOVE",
     PLAYER_AUTO_ATTACK = "PLAYER_AUTO_ATTACK",
     PLAYER_ATTACK_STOP = "PLAYER_ATTACK_STOP",
     PLAYER_GET_BOX = "PLAYER_GET_BOX",
+
+    CAMERA_SHAKE = "CAMERA_SHAKE",
+    WAVE = "WAVE",
+
+    CHECK_BOARD = "CHECK_BOARD",
+    ARRANGE_BOARD = "ARRANGE_BOARD",
+    FINAL_LEVEL = "FINAL_LEVEL",
+
+    TOUCH = "TOUCH",
 }
 //#region item
 export enum ITEM_SRC {
@@ -145,9 +157,10 @@ export enum ITEM_SRC {
     white_tiger = "白虎源石",
     bro_summer = "转生卷轴",
 
-    suit_Christmas_1 = "suit_Christmas_1",
-    suit_Christmas_2 = "suit_Christmas_2",
-    suit_Christmas_3 = "suit_Christmas_3",
+    suit_1 = "魔神_套装",
+    suit_2 = "白_套装",
+    suit_3 = "绿_套装",
+    suit_4 = "血鬼_套装",
 }
 export enum ITEM {
     red_pill_ball,
@@ -170,9 +183,10 @@ export enum ITEM {
     demon_resistance,
     skull_box,
 
-    suit_Christmas_1,
-    suit_Christmas_2,
-    suit_Christmas_3,
+    suit_1,
+    suit_2,
+    suit_3,
+    suit_4,
 }
 export enum ITEM_NAME {
     red_pill_ball = "red_pill_ball",
@@ -194,9 +208,10 @@ export enum ITEM_NAME {
 
     green_book = "green_book",
     blue_ring = "blue_ring",
-    suit_Christmas_1 = "suit_Christmas_1",
-    suit_Christmas_2 = "suit_Christmas_2",
-    suit_Christmas_3 = "suit_Christmas_3",
+    suit_1 = "天魔神甲套装",
+    suit_2 = "大雪绝锋套装",
+    suit_3 = "烈阳煌日套装",
+    suit_4 = "血神妖鬼套装",
 }
 
 //#endregion
@@ -208,3 +223,38 @@ export enum SCENE_ENUM {
     Main = "main",
 }
 //#endregion
+
+export enum CARD_TYPE {
+    FLOWER_1_1 = "1.1",
+    FLOWER_1_2 = "1.2",
+    FLOWER_1_3 = "1.3",
+    FLOWER_2_1 = "2.1",
+    FLOWER_2_2 = "2.2",
+    FLOWER_2_3 = "2.3",
+    FLOWER_3_1 = "3.1",
+    FLOWER_3_2 = "3.2",
+    FLOWER_3_3 = "3.3",
+    FLOWER_4_1 = "4.1",
+    FLOWER_4_2 = "4.2",
+    FLOWER_4_3 = "4.3",
+    FLOWER_5_1 = "5.1",
+    FLOWER_5_2 = "5.2",
+    FLOWER_5_3 = "5.3",
+    FLOWER_6_1 = "6.1",
+    FLOWER_6_2 = "6.2",
+    FLOWER_6_3 = "6.3",
+    FLOWER_7_1 = "7.1",
+    FLOWER_7_2 = "7.2",
+    FLOWER_7_3 = "7.3",
+    FLOWER_8_1 = "8.1",
+    FLOWER_8_2 = "8.2",
+    FLOWER_8_3 = "8.3",
+    FLOWER_9_1 = "9.1",
+    FLOWER_9_2 = "9.2",
+    FLOWER_9_3 = "9.3",
+}
+
+export enum EFFECT_TYPE {
+    PLUS_ONE = "PLUS_ONE",
+    SPARKLE = "SPARKLE",
+}

@@ -1,0 +1,156 @@
+// Copyright (c) 2017-2020 Xiamen Yaji Software Co., Ltd.
+CCEffect %{
+techniques:
+    - passes:
+          - vert: sprite-vs:vert
+            frag: sprite-fs:frag
+            depthStencilState:
+                depthTest: false
+                depthWrite: false
+            blendState:
+                targets:
+                    - blend: true
+                      blendSrc: src_alpha
+                      blendDst: one_minus_src_alpha
+                      blendDstAlpha: one_minus_src_alpha
+            rasterizerState:
+                cullMode: none
+            properties:
+                alphaThreshold: { value: 0.5 }
+                GRID_SHAKE_TIME: { value: 0.5 }
+                GRID_SHAKE_COUNT: { value: 1.5 }
+                WAVE_POWER: { value: 10.0 }
+                WAVE_SPEED: { value: 200.0 }
+                WAVE_EFFECT_RANGE: { value: 200.0 }
+                pixleWidth: { value: 372 }
+                pixleHeight: { value: 399 }
+                waveX: { value: 100.0 }
+                waveY: { value: 100.0 }
+                waveTime: { value: 0.0 }
+
+}%
+
+CCProgram sprite-vs %{
+precision highp float;
+#include <builtin/uniforms/cc-global>
+#if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+#endif
+#if SAMPLE_FROM_RT
+    #include <common/common-define>
+#endif
+in vec3 a_position;
+in vec2 a_texCoord;
+in vec4 a_color;
+
+out vec4 color;
+out vec2 uv0;
+
+vec4 vert() {
+    vec4 pos = vec4(a_position, 1);
+    
+    #if USE_LOCAL
+        pos = cc_matWorld * pos;
+    #endif
+    
+    #if USE_PIXEL_ALIGNMENT
+        pos = cc_matView * pos;
+        pos.xyz = floor(pos.xyz);
+        pos = cc_matProj * pos;
+    #else
+        pos = cc_matViewProj * pos;
+    #endif
+    
+    uv0 = a_texCoord;
+    #if SAMPLE_FROM_RT
+        CC_HANDLE_RT_SAMPLE_FLIP(uv0);
+    #endif
+    color = a_color;
+    
+    return pos;
+}
+}%
+
+CCProgram sprite-fs %{
+precision highp float;
+#include <builtin/uniforms/cc-global>
+#include <builtin/internal/embedded-alpha>
+#include <builtin/internal/alpha-test>
+#include <common/common-define>
+
+in vec4 color;
+
+uniform Params {
+    // 波浪参数                                                                                                                        
+    float GRID_SHAKE_TIME;
+    float GRID_SHAKE_COUNT;
+    float WAVE_POWER;
+    float WAVE_SPEED;
+    float WAVE_EFFECT_RANGE;
+    float pixleWidth;
+    float pixleHeight;
+    
+    float waveTime;
+    float waveX;
+    float waveY;
+};
+
+#if USE_TEXTURE
+    in vec2 uv0;
+    #pragma builtin(local)
+    layout(set = 2, binding = 12)uniform sampler2D cc_spriteTexture;
+    
+#endif
+float getDecay(float time) {
+    if (time < 0.0 || time > GRID_SHAKE_TIME) {
+        return 0.0;
+    } else {
+        return 1.0 - time / GRID_SHAKE_TIME;
+    }
+}
+
+float getWavePower(float time) {
+    float k = getDecay(time);
+    float power = WAVE_POWER * sin(time * 2.0 * PI * GRID_SHAKE_COUNT / GRID_SHAKE_TIME);
+    return k * power;
+}
+
+vec4 frag() {
+    vec4 o = vec4(1, 1, 1, 1);
+    float pixleX = uv0.x * pixleWidth;
+    float pixleY = uv0.y * pixleHeight;
+    // float time = cc_time.x;                                           
+    float time = waveTime;
+    
+    #if USE_TEXTURE
+        vec2 wavePos = vec2(waveX, waveY);
+        vec2 foward = vec2(pixleX, pixleY) - wavePos;
+        float dist = length(foward);
+        float timeOffset = dist / WAVE_SPEED;
+        float time2 = time - timeOffset;
+        float power = getWavePower(time2);
+        float decay2 = max(0.0, 1.0 - dist / WAVE_EFFECT_RANGE);
+        power *= decay2;
+        
+        vec2 offset = normalize(foward) * power;
+        vec2 uv = uv0 + offset;
+        
+        o *= CCSampleWithAlphaSeparated(cc_spriteTexture, uv);
+        #if IS_GRAY
+            float gray = 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b;
+            o.r = o.g = o.b = gray;
+        #endif
+        
+    #endif
+    
+    o *= color;
+    
+    if (abs(power) > 0.1)
+    {
+        o.g = 0.0;
+        o.b = 0.0;
+    }
+    ALPHA_TEST(o);
+    return o;
+}
+}%

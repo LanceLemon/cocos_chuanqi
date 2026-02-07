@@ -11,6 +11,7 @@ import {
     Prefab,
     Button,
     instantiate,
+    RichText,
 } from "cc";
 import {
     AUDIO,
@@ -28,6 +29,7 @@ import { InventoryEquipment } from "db://assets/script/Inventory/InventoryEquipm
 import DataManager from "db://assets/RunTime/DataManager";
 import EventManager from "db://assets/RunTime/EventManager";
 import EffectManager from "db://assets/RunTime/EffectManager";
+import { AudioMgr } from "db://assets/RunTime/AudioManager";
 
 export default class InventoryManager extends Singleton {
     static get Instance() {
@@ -63,24 +65,7 @@ export default class InventoryManager extends Singleton {
         });
     }
 
-    async initInventory() {
-        this.itemFrames = await ResourceManager.Instance.loadDir(
-            "img/内观/背包物品"
-        );
-        this.slotLights[EQUIPMENT_RANK.RARE] =
-            await ResourceManager.Instance.loadPrefab(
-                "prefabs/slot_light_rare"
-            );
-        this.slotLights[EQUIPMENT_RANK.EPIC] =
-            await ResourceManager.Instance.loadPrefab(
-                "prefabs/slot_light_epic"
-            );
-        this.slotLights[EQUIPMENT_RANK.LEGENDARY] =
-            await ResourceManager.Instance.loadPrefab(
-                "prefabs/slot_light_legendary"
-            );
-        console.log(this.itemFrames.length);
-    }
+    async initInventory() {}
     AddEquipment(equipment: Equipment) {
         if (this.InventoryEquipmentDict.has(equipment)) {
             this.InventoryEquipmentDict.get(equipment).stackSize++;
@@ -107,16 +92,27 @@ export default class InventoryManager extends Singleton {
                 icon.setParent(
                     DataManager.Instance.DressUpNow.getChildByName("Icon")
                 );
-                icon.setPosition(2.4, 36);
+                icon.setPosition(-1, 1.7);
+                icon.children[0].scale = new Vec3(0.85, 0.85, 0.85);
                 DataManager.Instance.DressUpNow.active = true;
                 this.suitReadyToEquip = equipment;
+
+                DataManager.Instance.DressUpNow.getChildByName(
+                    "RichText"
+                ).getComponent(
+                    RichText
+                ).string = `<outline color=black width=2><color=#0cda2eff>${equipment.itemName}</color></outline>`;
                 //监听按钮点击
                 DataManager.Instance.DressUpConfirm.node.on(
                     Button.EventType.CLICK,
                     () => {
+                        if (
+                            this.suitReadyToEquip?.itemName === ITEM_NAME.suit_4
+                        )
+                            InventoryManager.Instance.CloseInventory();
                         this.EquipEquipment(this.suitReadyToEquip);
                         this.suitEquipCancel();
-                        EffectManager.Instance.playAudio(AUDIO.changeSuit);
+                        AudioMgr.inst.playOneShot("Audio/yifushengyin");
                         EventManager.Instance.emit(EVENT_ENUM.STOP_GUIDE);
                     },
                     this
@@ -163,24 +159,30 @@ export default class InventoryManager extends Singleton {
 
     private changeCharacterLook(equipment: Equipment, Character: Node) {
         switch (equipment?.itemName) {
-            case ITEM_NAME.suit_Christmas_1:
+            case ITEM_NAME.suit_1:
                 Character.children.forEach((child) => {
                     child.active = false;
                 });
                 Character.children[1].active = true;
 
                 break;
-            case ITEM_NAME.suit_Christmas_2:
+            case ITEM_NAME.suit_2:
                 Character.children.forEach((child) => {
                     child.active = false;
                 });
                 Character.children[2].active = true;
                 break;
-            case ITEM_NAME.suit_Christmas_3:
+            case ITEM_NAME.suit_3:
                 Character.children.forEach((child) => {
                     child.active = false;
                 });
                 Character.children[3].active = true;
+                break;
+            case ITEM_NAME.suit_4:
+                Character.children.forEach((child) => {
+                    child.active = false;
+                });
+                Character.children[4].active = true;
                 break;
             default:
                 console.error("No suit equip");
@@ -192,7 +194,13 @@ export default class InventoryManager extends Singleton {
         DataManager.Instance.EquipmentNode.active = true;
         DataManager.Instance.InventoryNode.active = true;
 
-        EffectManager.Instance.playAudio(AUDIO.openBox);
+        AudioMgr.inst.playOneShot("Audio/baoxiangdakai");
+    }
+    CloseInventory() {
+        DataManager.Instance.EquipmentNode.active = false;
+        DataManager.Instance.InventoryNode.active = false;
+
+        AudioMgr.inst.playOneShot("Audio/baoxiangdakai");
     }
 
     suitEquipConfirm() {

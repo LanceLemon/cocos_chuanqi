@@ -8,13 +8,13 @@
           "native": {
             "preferredOptions": {
               "isRemote": false,
-              "compressionType": "merge_dep"
+              "compressionType": "merge_all_json"
             }
           },
           "web": {
             "preferredOptions": {
               "isRemote": false,
-              "compressionType": "merge_dep"
+              "compressionType": "merge_all_json"
             },
             "fallbackOptions": {
               "compressionType": "merge_dep"
@@ -29,7 +29,7 @@
             "overwriteSettings": {
               "wechatgame": {
                 "isRemote": false,
-                "compressionType": "merge_dep"
+                "compressionType": "merge_all_json"
               },
               "alipay-mini-game": {
                 "isRemote": false,

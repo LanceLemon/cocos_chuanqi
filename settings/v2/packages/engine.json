@@ -48,7 +48,7 @@
             "_value": false
           },
           "affine-transform": {
-            "_value": true
+            "_value": false
           },
           "ui": {
             "_value": true
@@ -104,7 +104,7 @@
             "_value": false
           },
           "profiler": {
-            "_value": false
+            "_value": true
           },
           "occlusion-query": {
             "_value": false
@@ -125,7 +125,7 @@
             "_value": false
           },
           "webview": {
-            "_value": true
+            "_value": false
           },
           "tween": {
             "_value": true
@@ -143,7 +143,7 @@
             "_value": false
           },
           "tiled-map": {
-            "_value": true
+            "_value": false
           },
           "vendor-google": {
             "_value": false
@@ -193,7 +193,6 @@
         "flags": {},
         "includeModules": [
           "2d",
-          "affine-transform",
           "animation",
           "audio",
           "base",
@@ -202,11 +201,10 @@
           "gfx-webgl2",
           "graphics",
           "intersection-2d",
+          "profiler",
           "rich-text",
-          "tiled-map",
           "tween",
-          "ui",
-          "webview"
+          "ui"
         ],
         "noDeprecatedFeatures": {
           "value": false,

@@ -12,6 +12,7 @@ import {
     AnimationClip,
     Prefab,
     AudioClip,
+    SpriteAtlas,
 } from "cc";
 const { ccclass, property } = _decorator;
 export default class ResourceManager extends Singleton {
@@ -22,7 +23,7 @@ export default class ResourceManager extends Singleton {
     boardRowCount: number;
     boardColCount: number;
 
-    loadDir(path: string, type: typeof SpriteFrame = SpriteFrame) {
+    loadFrameDir(path: string, type: typeof SpriteFrame = SpriteFrame) {
         return new Promise<SpriteFrame[]>((resolve, reject) => {
             resources.loadDir(path, type, (err, res) => {
                 if (err) {
@@ -30,6 +31,22 @@ export default class ResourceManager extends Singleton {
                     return;
                 }
                 resolve(res);
+            });
+        });
+    }
+    loadAtlas(path: string, type: typeof SpriteAtlas = SpriteAtlas) {
+        return new Promise<SpriteFrame[]>((resolve, reject) => {
+            resources.load(path, type, (err, res) => {
+                if (err) {
+                    reject(err);
+                    return;
+                }
+
+                let spriteFrames: SpriteFrame[] = [];
+                res.getSpriteFrames().forEach((spriteFrame) => {
+                    spriteFrames.push(spriteFrame);
+                });
+                resolve(spriteFrames);
             });
         });
     }

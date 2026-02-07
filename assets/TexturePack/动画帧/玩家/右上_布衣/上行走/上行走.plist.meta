@@ -1,0 +1,293 @@
+{
+  "ver": "1.0.8",
+  "importer": "sprite-atlas",
+  "imported": true,
+  "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {
+    "95795": {
+      "importer": "sprite-frame",
+      "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d@95795",
+      "displayName": "",
+      "id": "95795",
+      "name": "外观模板_00006",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": true,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 180,
+        "trimY": 186,
+        "width": 138,
+        "height": 177,
+        "rawWidth": 138,
+        "rawHeight": 177,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "4aceaf6f-7ac8-4f8e-a829-741308f32b34@6c48a",
+        "atlasUuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "ddc13": {
+      "importer": "sprite-frame",
+      "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d@ddc13",
+      "displayName": "",
+      "id": "ddc13",
+      "name": "外观模板_00004",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 136,
+        "height": 192,
+        "rawWidth": 136,
+        "rawHeight": 192,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "4aceaf6f-7ac8-4f8e-a829-741308f32b34@6c48a",
+        "atlasUuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "86a18": {
+      "importer": "sprite-frame",
+      "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d@86a18",
+      "displayName": "",
+      "id": "86a18",
+      "name": "外观模板_00003",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 137,
+        "trimY": 0,
+        "width": 136,
+        "height": 185,
+        "rawWidth": 136,
+        "rawHeight": 185,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "4aceaf6f-7ac8-4f8e-a829-741308f32b34@6c48a",
+        "atlasUuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "85c01": {
+      "importer": "sprite-frame",
+      "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d@85c01",
+      "displayName": "",
+      "id": "85c01",
+      "name": "外观模板_00000",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": true,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 193,
+        "width": 138,
+        "height": 179,
+        "rawWidth": 138,
+        "rawHeight": 179,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "4aceaf6f-7ac8-4f8e-a829-741308f32b34@6c48a",
+        "atlasUuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "6d5f1": {
+      "importer": "sprite-frame",
+      "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d@6d5f1",
+      "displayName": "",
+      "id": "6d5f1",
+      "name": "外观模板_00007",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 274,
+        "trimY": 0,
+        "width": 134,
+        "height": 178,
+        "rawWidth": 134,
+        "rawHeight": 178,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "4aceaf6f-7ac8-4f8e-a829-741308f32b34@6c48a",
+        "atlasUuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "7ba95": {
+      "importer": "sprite-frame",
+      "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d@7ba95",
+      "displayName": "",
+      "id": "7ba95",
+      "name": "外观模板_00002",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": true,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 332,
+        "width": 133,
+        "height": 165,
+        "rawWidth": 133,
+        "rawHeight": 165,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "4aceaf6f-7ac8-4f8e-a829-741308f32b34@6c48a",
+        "atlasUuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "atlasTextureName": "上行走.png",
+    "format": 2,
+    "uuid": "f184d006-133d-4552-8f5e-aaed21f95a7d",
+    "textureUuid": "4aceaf6f-7ac8-4f8e-a829-741308f32b34@6c48a"
+  }
+}

@@ -12,6 +12,8 @@ import {
     KeyCode,
     Vec2,
     Animation,
+    ProgressBar,
+    RichText,
 } from "cc";
 import DataManager from "db://assets/RunTime/DataManager";
 import EventManager from "db://assets/RunTime/EventManager";
@@ -27,6 +29,7 @@ import State from "db://assets/Base/State";
 import { PlayerStateMachine } from "db://assets/script/Player/PlayerStateMachine";
 import { Enemy } from "db://assets/script/Enemy/Enemy";
 import EffectManager from "db://assets/RunTime/EffectManager";
+import { AudioMgr } from "db://assets/RunTime/AudioManager";
 
 const { ccclass, property } = _decorator;
 
@@ -72,35 +75,44 @@ export class Player extends Component implements IPlayer {
     timerFire: number = 0;
     cooldownTime: number = 0.3;
 
-    _hp: number = 5;
-    readonly maxHp: number = 5;
+    _hp: number = 2600;
+    readonly maxHp: number = 2600;
+    _hpBar: ProgressBar = null!;
+    _richText: RichText = null!;
+
     get HP() {
         return this._hp;
     }
     set HP(num: number) {
-        this._hp = num;
+        this._hp = Math.floor(num);
         if (this._hp <= 0) {
             this._hp = 0;
         }
         DataManager.Instance.playerHP = this._hp;
-        EventManager.Instance.emit(EVENT_ENUM.PLAYER_HP_CHANGE, this._hp);
+        this._hpBar.progress = this._hp / this.maxHp;
+        this._richText.string = `<outline color=black width=2><color=#ffffff>${this.HP}/${this.maxHp}/Z66</color></outline>`;
     }
 
-    speed: number = 320;
+    speed: number = 600;
 
     fsm: PlayerStateMachine = null!;
 
     protected onLoad(): void {
         this.fsm = this.node.addComponent(PlayerStateMachine);
         this.fsm.init();
-        this.fsm.setPrams(STATE_PARAM.IDLE, {
-            type: FSM_PARAM_TYPE.TRIGGER,
-            value: true,
-        });
+
+        this._hpBar = this.node
+            .getChildByName("HP_Bar")
+            .getComponent(ProgressBar);
     }
 
     start() {
         this.init();
+
+        this.fsm.setPrams(STATE_PARAM.IDLE, {
+            type: FSM_PARAM_TYPE.TRIGGER,
+            value: true,
+        });
 
         EventManager.Instance.on(EVENT_ENUM.GAME_OVER, this.GameOver, this);
         EventManager.Instance.on(EVENT_ENUM.LEVEL_UP, this.levelUP, this);
@@ -116,6 +128,8 @@ export class Player extends Component implements IPlayer {
             (enemy: Enemy) => {
                 DataManager.Instance.playerAutoAttackTarget = enemy;
                 this.autoAttack(enemy);
+
+                EventManager.Instance.emit(EVENT_ENUM.ENEMY_AUTO_ATTACK, this);
             }
         );
         EventManager.Instance.on(EVENT_ENUM.PLAYER_ATTACK_STOP, () => {
@@ -123,6 +137,18 @@ export class Player extends Component implements IPlayer {
         });
 
         input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
+
+        EventManager.Instance.once(
+            EVENT_ENUM.ENEMY_ATTACK_CHECK,
+            (enemyPos: Vec3, attackRadius: number) => {
+                const dis = Vec3.distance(this.node.worldPosition, enemyPos);
+                if (dis < attackRadius) {
+                    this.getDamage(Math.floor(Math.random() * 100 + 99));
+                } else {
+                    // console.log("no attack with distance", dis);
+                }
+            }
+        );
     }
 
     onKeyDown(event: EventKeyboard) {
@@ -151,6 +177,14 @@ export class Player extends Component implements IPlayer {
     init() {
         // this.node.setPosition(0, 2, 9);
         this._playerModel = this.node.getChildByName("PlayerModel");
+        this._richText = this.node
+            .getChildByName("HP_Bar")
+            .getChildByName("HP_Value")
+            .getComponent(RichText);
+
+        this.HP = this.maxHp;
+
+        this._richText.string = `<outline color=black width=2><color=#ffffff>${this.HP}/${this.maxHp}/Z66</color></outline>`;
     }
 
     moving(targetPos: Vec2) {
@@ -221,15 +255,17 @@ export class Player extends Component implements IPlayer {
         });
     }
     autoAttack(enemy: Enemy): void {
-        this.schedule(this.attack, 0.5);
+        this.schedule(this.attack, 0.1);
     }
 
     stopAutoAttack(): void {
         this.unschedule(this.attack);
     }
 
-    getDamage(): void {
+    getDamage(num?: number): void {
         // this.HP--;
+        this.HP -= num;
+        this.showDamage(num);
         if (this.HP <= 0) this.die();
     }
 
@@ -246,17 +282,22 @@ export class Player extends Component implements IPlayer {
     }
 
     onCollisionEnter(event: ICollisionEvent) {
-        console.log("onCollisionEnter");
+        // console.log("onCollisionEnter");
     }
 
-    showDamage(num: number): void {}
+    showDamage(num: number): void {
+        EffectManager.Instance.creatDamageNumPrefabAt(
+            this.node.worldPosition,
+            num
+        );
+    }
 
     levelUP(): void {
         const level = this.node.getChildByName("LevelUp");
         const levelUpAnim = level.getComponentInChildren(Animation);
 
         levelUpAnim.play();
-        EffectManager.Instance.playAudio(AUDIO.levelUp);
+        AudioMgr.inst.playOneShot("Audio/shengji");
     }
 
     equip(): void {}
