@@ -16,6 +16,7 @@ import { Enemy } from "db://assets/script/Enemy/Enemy";
 import { Player } from "db://assets/script/Player/Player";
 import { Card } from "db://assets/script/Card/Card";
 import { EDITOR } from "cc/env";
+import { CARD_TYPE } from "db://assets/Enums";
 
 export default class DataManager extends Singleton {
     static get Instance() {
@@ -154,13 +155,6 @@ export default class DataManager extends Singleton {
 
     cards: Card[][] = [[]];
 
-    guideCards: [number, number][] = [
-        [0, 2],
-        [2, 0],
-        [2, 1],
-        [2, 2],
-    ];
-
     indexToPosition(row: number, col: number) {
         let X = DataManager.CELL_X_OFFSET * col;
         // if (col > 2) X += DataManager.CELL_X_PADDING;
@@ -202,7 +196,7 @@ export default class DataManager extends Singleton {
                 }
             }
         }
-        return null; // 没有找到空位
+        return [null, null]; // 没有找到空位
     }
 
     reset() {
@@ -372,5 +366,43 @@ export default class DataManager extends Singleton {
             );
         return false;
     }
+
+    /**
+     * 合成数量映射
+     * @param k 下一级别类型
+     * @param v 所需合成材料最大数量
+     */
+    maxCardsPerType: Map<CARD_TYPE, number> = new Map([
+        [CARD_TYPE.SECOND_FLOWER_1, 5], // 假设 TYPE_A 类型最多允许 5 张
+        [CARD_TYPE.SECOND_FLOWER_2, 3], // 假设 TYPE_B 类型最多允许 3 张
+        [CARD_TYPE.SECOND_FLOWER_3, 10], // 假设 TYPE_C 类型最多允许 10 张
+        [CARD_TYPE.THIRD_FLOWER_1, 5],
+    ]);
+    /**
+     * 查找所有指定类型的卡片，并根据最大数量限制返回结果
+     * @param nextLevelCardType 要查找的卡片类型
+     * @returns 包含所有匹配卡片的数组（受最大数量限制）
+     */
+    findAllCardsCanMerge(nextLevelCardType: CARD_TYPE): Card[] {
+        const result: Card[] = [];
+        const maxCount = this.maxCardsPerType.get(nextLevelCardType); // 获取最大数量
+
+        for (let row = 0; row < this.boardRowCount; row++) {
+            for (let col = 0; col < this.boardColCount; col++) {
+                const card = this.cards[row][col];
+                if (card && card.nextLevelCardType === nextLevelCardType) {
+                    result.push(card);
+                    if (result.length == maxCount) return result; // 达到最大数量后提前退出
+                }
+            }
+        }
+
+        return [];
+    }
+    //#endregion
+
+    //#region guide部分
+    guideCards: Card[] = [];
+
     //#endregion
 }

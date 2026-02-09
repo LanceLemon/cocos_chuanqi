@@ -11,6 +11,11 @@ import {
     SpriteFrame,
     Material,
     CCInteger,
+    Color,
+    Prefab,
+    Animation,
+    AnimationClip,
+    instantiate,
 } from "cc";
 import { EDITOR } from "cc/env";
 import { CARD_TYPE, EVENT_ENUM } from "db://assets/Enums";
@@ -39,11 +44,24 @@ export class Card extends Component {
     @property(Node)
     MaxMark: Node = null;
 
+    @property({ type: Enum(CARD_TYPE) })
+    nextLevelCardType: CARD_TYPE = CARD_TYPE.FLOWER_1_1;
+
     @property(CCInteger)
     level: number = 1;
 
     @property(Sprite)
     sprite: Sprite = null;
+
+    @property(Prefab)
+    slotlight_1: Prefab = null;
+    @property(Prefab)
+    slotlight_2: Prefab = null;
+    @property(Prefab)
+    slotlight_3: Prefab = null;
+
+    @property(Node)
+    slotlight: Node = null;
 
     static MoveSpeed = 600;
     static scale_bigger = new Vec3(1.2, 1.2, 1.2);
@@ -53,8 +71,7 @@ export class Card extends Component {
         this.sprite.customMaterial = null;
     }
     start() {
-        this.node.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
-        this.node.on(Node.EventType.TOUCH_END, this.onTouchEnd, this);
+        // this.node.on(Node.EventType.TOUCH_END, this.onTouchEnd, this);
     }
 
     protected onEnable(): void {
@@ -74,7 +91,10 @@ export class Card extends Component {
     }
 
     onTouchStart(event: EventTouch) {
-        this.node.on(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
+        // event.preventSwallow = true;
+
+        // this.node.on(Node.EventType.TOUCH_MOVE, this.onTouchMove, this);
+
         if (EDITOR)
             console.log("onTouchStart", DataManager.Instance.findCard(this));
         // 将当前节点显示在最上层
@@ -88,10 +108,13 @@ export class Card extends Component {
         const touchPos = event.getUILocation();
         EventManager.Instance.emit(EVENT_ENUM.TOUCH, touchPos);
         AudioMgr.inst.playOneShot("dianji");
-
-        this.node.dispatchEvent(new Event(EVENT_ENUM.STOP_GUIDE, true));
-
-        // this.node.dispatchEvent(new Event(EVENT_ENUM.NEXT_GUIDE, true));
+        tween(this.node)
+            .to(
+                0.5,
+                { worldPosition: new Vec3(1200, 1600, 0) },
+                { easing: "smooth" },
+            )
+            .start();
     }
 
     selectedEffect(isSelected: boolean = true) {
@@ -152,11 +175,20 @@ export class Card extends Component {
         EventManager.Instance.emit(EVENT_ENUM.TOUCH, touchPos);
     }
 
-    arriveAt(row: number, col: number, callback?: () => void) {
+    arriveAt(
+        row: number,
+        col: number,
+        duration?: number,
+        callback?: () => void,
+    ) {
         const [X, Y] = DataManager.Instance.indexToPosition(row, col);
         const targetPos = new Vec3(X, Y, 0);
-        const duration =
-            Vec3.distance(this.node.position, targetPos) / Card.MoveSpeed;
+
+        let _duration = 0;
+        if (duration) _duration = duration;
+        else
+            _duration =
+                Vec3.distance(this.node.position, targetPos) / Card.MoveSpeed;
 
         tween(this.node)
             .call(() => {
@@ -165,7 +197,7 @@ export class Card extends Component {
                 this.node.pauseSystemEvents(true);
             })
             .to(
-                duration,
+                _duration,
                 {
                     position: targetPos,
                 },
@@ -213,10 +245,6 @@ export class Card extends Component {
             case CARD_TYPE.FLOWER_5_1:
             case CARD_TYPE.FLOWER_6_1:
             case CARD_TYPE.FLOWER_7_1:
-            case CARD_TYPE.FLOWER_8_1:
-                this.level = 1;
-                this.MaxMark.active = false;
-                break;
             case CARD_TYPE.FLOWER_1_2:
             case CARD_TYPE.FLOWER_2_2:
             case CARD_TYPE.FLOWER_3_2:
@@ -224,27 +252,51 @@ export class Card extends Component {
             case CARD_TYPE.FLOWER_5_2:
             case CARD_TYPE.FLOWER_6_2:
             case CARD_TYPE.FLOWER_7_2:
-            case CARD_TYPE.FLOWER_8_2:
-                this.level = 2;
-                this.MaxMark.active = false;
-                break;
+            case CARD_TYPE.FLOWER_6_2:
             case CARD_TYPE.FLOWER_1_3:
-                this.level = 3;
-                this.MaxMark.active = true;
-                this.node.dispatchEvent(
-                    new CardEvent(EVENT_ENUM.FINAL_LEVEL, true, this),
-                );
-                AudioMgr.inst.playOneShot("xiao1");
-                break;
             case CARD_TYPE.FLOWER_2_3:
             case CARD_TYPE.FLOWER_3_3:
             case CARD_TYPE.FLOWER_4_3:
             case CARD_TYPE.FLOWER_5_3:
             case CARD_TYPE.FLOWER_6_3:
             case CARD_TYPE.FLOWER_7_3:
-            case CARD_TYPE.FLOWER_8_3:
-                this.MaxMark.active = true;
+                this.level = 1;
+                this.MaxMark.active = false;
+                if (this.slotlight) this.slotlight.destroy();
+                this.slotlight = instantiate(this.slotlight_1);
+                this.node.addChild(this.slotlight);
+                break;
+            case CARD_TYPE.SECOND_FLOWER_1:
+            case CARD_TYPE.SECOND_FLOWER_2:
+            case CARD_TYPE.SECOND_FLOWER_3:
+            case CARD_TYPE.SECOND_FLOWER_4:
+            case CARD_TYPE.SECOND_FLOWER_5:
+            case CARD_TYPE.SECOND_FLOWER_6:
+            case CARD_TYPE.SECOND_FLOWER_7:
+            case CARD_TYPE.SECOND_FLOWER_8:
+                this.level = 2;
+                this.sprite.color = Color.YELLOW;
+                if (this.slotlight) this.slotlight.destroy();
+                this.slotlight = instantiate(this.slotlight_2);
+                this.node.addChild(this.slotlight);
+                break;
+
+            case CARD_TYPE.THIRD_FLOWER_1:
                 this.level = 3;
+                this.sprite.color = Color.RED;
+                if (this.slotlight) this.slotlight.destroy();
+                this.slotlight = instantiate(this.slotlight_3);
+                this.node.addChild(this.slotlight);
+
+                this.node.on(
+                    Node.EventType.TOUCH_START,
+                    this.onTouchStart,
+                    this,
+                );
+
+                DataManager.Instance.guideCards.push(this);
+                if (DataManager.Instance.guideCards.length === 1)
+                    EventManager.Instance.emit(EVENT_ENUM.NEXT_GUIDE);
                 break;
         }
     }

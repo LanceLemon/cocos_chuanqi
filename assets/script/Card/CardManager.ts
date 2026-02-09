@@ -10,8 +10,9 @@ import {
     tween,
     Vec3,
     Event,
+    macro,
 } from "cc";
-import { EFFECT_TYPE, EVENT_ENUM } from "db://assets/Enums";
+import { CARD_TYPE, EFFECT_TYPE, EVENT_ENUM } from "db://assets/Enums";
 import levels, { ICard, ILevel } from "db://assets/Levels";
 import DataManager from "db://assets/RunTime/DataManager";
 import { Card, CardEvent } from "db://assets/script/Card/Card";
@@ -34,7 +35,7 @@ export class CardManager extends Component {
     level: ILevel;
 
     start() {
-        this.node.on(EVENT_ENUM.CHECK_BOARD, this.checkBoard.bind(this));
+        // this.node.on(EVENT_ENUM.CHECK_BOARD, this.checkBoard.bind(this));
         this.node.on(EVENT_ENUM.ARRANGE_BOARD, this.arrangeBoard.bind(this));
         this.node.on(EVENT_ENUM.FINAL_LEVEL, (event: CardEvent) => {});
 
@@ -42,7 +43,7 @@ export class CardManager extends Component {
     }
 
     protected onDestroy(): void {
-        this.node.off(EVENT_ENUM.CHECK_BOARD, this.checkBoard.bind(this));
+        this.node.off(EVENT_ENUM.CHECK_BOARD, this.merge3To1.bind(this));
         this.node.off(EVENT_ENUM.ARRANGE_BOARD, this.arrangeBoard.bind(this));
         DataManager.Instance.reset();
     }
@@ -113,23 +114,13 @@ export class CardManager extends Component {
 
     createCardBy(cardsInfo: ICard) {
         const cardFaceSrc = cardsInfo?.src;
-        const flowerNode = instantiate(this.cardPrefab);
-        const flower = flowerNode.getComponent(Card);
-        flower.cardType = cardFaceSrc;
-        flower.updateLevel();
-        const sprite = flower.sprite;
-        sprite.spriteFrame = this.cardSpriteFrame.find(
-            (item) => item.name === cardFaceSrc,
-        );
+        const nextLevelCardType = cardsInfo.nextType;
 
-        this.node.addChild(flowerNode);
-
-        return flower;
+        return this.creatNewCard(cardFaceSrc, nextLevelCardType);
     }
 
-    checkBoard() {
+    merge3To1() {
         const arrays = DataManager.Instance.findAllThreeOrMoreSequences();
-        return;
 
         if (arrays && arrays.length > 0) {
             // 先收集所有需要处理的卡片，避免在遍历时修改数据
@@ -194,6 +185,7 @@ export class CardManager extends Component {
                     card.arriveAt(
                         processInfo.targetPosition[0],
                         processInfo.targetPosition[1],
+                        0.0,
                         () => {
                             this.removeCard(card);
                         },
@@ -228,42 +220,76 @@ export class CardManager extends Component {
         pos.y += 50;
     }
 
-    removeCard(card: Card) {
-        const isCreatNew = Math.random() < 0.5;
-        const [row, col] = DataManager.Instance.findCard(card);
-        if (row === undefined || col === undefined) return;
-
+    removeCard(card: Card, destroy: boolean = true) {
         const result = DataManager.Instance.removeCard(card);
         if (EDITOR)
             if (!result) console.error("removeCard:", card.name, "失败");
-        card.remove();
-
-        if (isCreatNew) {
-            const card = this.createCardBy(
-                DataManager.Instance.cardsInfo[
-                    Math.floor(
-                        Math.random() * DataManager.Instance.boardRowCount,
-                    )
-                ][
-                    Math.floor(
-                        Math.random() * DataManager.Instance.boardColCount,
-                    )
-                ],
-            );
-            card.node.name = `r${row}-c${col}`;
-            const [X, Y] = DataManager.Instance.indexToPosition(row, col);
-            card.node.setPosition(X, Y);
-            card.playAppear();
-
-            DataManager.Instance.cards[row][col] = card;
-
-            this.node.dispatchEvent(new Event(EVENT_ENUM.CHECK_BOARD, false));
-        }
+        if (destroy) card.remove();
     }
 
     showAllFlower() {
         this.node.children.forEach((child) => {
             child.active = true;
         });
+    }
+
+    mergeCards() {
+        const map = DataManager.Instance.maxCardsPerType;
+        map.forEach((value, key) => {
+            const newCard = this.mergeCardsByType(key);
+            console.warn("newCard:", newCard);
+        });
+    }
+
+    mergeCardsByType(cardType: CARD_TYPE): Card | null {
+        console.warn("mergeCardsByType:", cardType);
+
+        const cards = DataManager.Instance.findAllCardsCanMerge(cardType);
+
+        // 判断是否满足合并条件:数量
+        if (cards.length < DataManager.Instance.maxCardsPerType.get(cardType))
+            return null;
+        // 判断是否满足合并条件:位置
+        let [row, col] = DataManager.Instance.findCard(cards[0]);
+        if (row === null || col === null) {
+            console.error("mergeCardsByType:", cardType, "无位置");
+            return null;
+        }
+        console.warn("mergeCards:", cards);
+        for (let i = 0; i < cards.length; i++) {
+            this.removeCard(cards[i], false);
+            cards[i].arriveAt(row, col, 0.3, () => {
+                // this.removeCard(cards[i]);
+                cards[i].remove();
+            });
+        }
+        // 创建新的融合后卡片
+        const map = this.level.srcToNext;
+        const card = this.creatNewCard(cardType, map.get(cardType));
+        const [X, Y] = DataManager.Instance.indexToPosition(row, col);
+        card.node.setPosition(X, Y);
+        // card.playAppear();
+        card.node.scale = new Vec3(4, 4, 4);
+
+        DataManager.Instance.cards[row][col] = card;
+
+        return card;
+    }
+
+    creatNewCard(src: CARD_TYPE, nextType?: CARD_TYPE): Card {
+        const cardFaceSrc = src;
+        const cardNode = instantiate(this.cardPrefab);
+        const card = cardNode.getComponent(Card);
+        card.cardType = cardFaceSrc;
+        card.nextLevelCardType = nextType;
+        card.updateLevel();
+        const sprite = card.sprite;
+        sprite.spriteFrame = this.cardSpriteFrame.find(
+            (item) => item.name === cardFaceSrc,
+        );
+
+        this.node.addChild(cardNode);
+
+        return card;
     }
 }

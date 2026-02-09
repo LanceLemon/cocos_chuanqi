@@ -54,7 +54,7 @@ export default class InventoryManager extends Singleton {
 
     async init() {
         //隐藏界面
-        DataManager.Instance.EquipmentNode.active = false;
+        DataManager.Instance.EquipmentNode.active = true;
         DataManager.Instance.InventoryNode.active = false;
         DataManager.Instance.DropItemsLayer.active = false;
         DataManager.Instance.BoxButton.active = false;
@@ -90,7 +90,7 @@ export default class InventoryManager extends Singleton {
                 //填充套装图标,提示穿戴
                 const icon = instantiate(equipment.node);
                 icon.setParent(
-                    DataManager.Instance.DressUpNow.getChildByName("Icon")
+                    DataManager.Instance.DressUpNow.getChildByName("Icon"),
                 );
                 icon.setPosition(-1, 1.7);
                 icon.children[0].scale = new Vec3(0.85, 0.85, 0.85);
@@ -98,10 +98,9 @@ export default class InventoryManager extends Singleton {
                 this.suitReadyToEquip = equipment;
 
                 DataManager.Instance.DressUpNow.getChildByName(
-                    "RichText"
-                ).getComponent(
-                    RichText
-                ).string = `<outline color=black width=2><color=#0cda2eff>${equipment.itemName}</color></outline>`;
+                    "RichText",
+                ).getComponent(RichText).string =
+                    `<outline color=black width=2><color=#0cda2eff>${equipment.itemName}</color></outline>`;
                 //监听按钮点击
                 DataManager.Instance.DressUpConfirm.node.on(
                     Button.EventType.CLICK,
@@ -115,7 +114,7 @@ export default class InventoryManager extends Singleton {
                         AudioMgr.inst.playOneShot("Audio/yifushengyin");
                         EventManager.Instance.emit(EVENT_ENUM.STOP_GUIDE);
                     },
-                    this
+                    this,
                 );
                 EventManager.Instance.emit(EVENT_ENUM.RESUME_GUIDE);
 
@@ -136,7 +135,7 @@ export default class InventoryManager extends Singleton {
                 this.InventoryEquipmentDict.delete(equipment);
                 this.invetoryEquipments = this.invetoryEquipments.splice(
                     this.invetoryEquipments.indexOf(inventoryEquipment),
-                    1
+                    1,
                 );
             }
         }
@@ -221,13 +220,13 @@ export default class InventoryManager extends Singleton {
                 this.EquipEquipment(this.suitReadyToEquip);
                 this.suitEquipCancel();
             },
-            this
+            this,
         );
 
         DataManager.Instance.DressUpNow.getChildByName("Icon").children.forEach(
             (child) => {
                 child.destroy();
-            }
+            },
         );
         this.suitReadyToEquip = null;
         DataManager.Instance.DressUpNow.active = false;

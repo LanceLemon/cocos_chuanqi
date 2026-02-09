@@ -57,7 +57,7 @@
       "z": 1
     },
     "_mobility": 0,
-    "_layer": 1073741824,
+    "_layer": 33554432,
     "_euler": {
       "__type__": "cc.Vec3",
       "x": 0,
@@ -107,7 +107,7 @@
       "z": 1
     },
     "_mobility": 0,
-    "_layer": 1073741824,
+    "_layer": 33554432,
     "_euler": {
       "__type__": "cc.Vec3",
       "x": 0,
@@ -390,10 +390,24 @@
     "MaxMark": {
       "__id__": 8
     },
+    "nextLevelCardType": "1.1",
     "level": 1,
     "sprite": {
       "__id__": 5
     },
+    "slotlight_1": {
+      "__uuid__": "fc291540-e3bf-4f7c-b437-0e5c5d0581c9",
+      "__expectedType__": "cc.Prefab"
+    },
+    "slotlight_2": {
+      "__uuid__": "340fccbc-f9ad-4408-bf48-43aa8c0a6ecf",
+      "__expectedType__": "cc.Prefab"
+    },
+    "slotlight_3": {
+      "__uuid__": "1ae01d59-2ead-4874-8d21-01d737c5f38b",
+      "__expectedType__": "cc.Prefab"
+    },
+    "slotlight": null,
     "_id": ""
   },
   {

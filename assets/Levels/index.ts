@@ -20,11 +20,13 @@ export interface IItemInfo {
 
 export interface ICard {
     src: CARD_TYPE | null;
+    nextType: CARD_TYPE | null;
 }
 
 export interface ILevel {
     itemsInfo?: Array<IItemInfo>;
     boardInfo?: Array<Array<ICard>>;
+    srcToNext?: Map<CARD_TYPE, CARD_TYPE>;
 }
 
 const levels: Record<string, ILevel> = {
