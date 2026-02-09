@@ -71,6 +71,7 @@ export class Card extends Component {
         this.sprite.customMaterial = null;
     }
     start() {
+        this.node.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
         // this.node.on(Node.EventType.TOUCH_END, this.onTouchEnd, this);
     }
 
@@ -115,6 +116,8 @@ export class Card extends Component {
                 { easing: "smooth" },
             )
             .start();
+
+        console.log("onTouchStart", this.node.worldPosition);
     }
 
     selectedEffect(isSelected: boolean = true) {
@@ -288,15 +291,13 @@ export class Card extends Component {
                 this.slotlight = instantiate(this.slotlight_3);
                 this.node.addChild(this.slotlight);
 
-                this.node.on(
-                    Node.EventType.TOUCH_START,
-                    this.onTouchStart,
-                    this,
-                );
-
                 DataManager.Instance.guideCards.push(this);
-                if (DataManager.Instance.guideCards.length === 1)
-                    EventManager.Instance.emit(EVENT_ENUM.NEXT_GUIDE);
+
+                this.scheduleOnce(() => {
+                    console.log("new guide at", this.node.worldPosition);
+                    if (DataManager.Instance.guideCards.length === 1)
+                        EventManager.Instance.emit(EVENT_ENUM.NEXT_GUIDE);
+                }, 0);
                 break;
         }
     }

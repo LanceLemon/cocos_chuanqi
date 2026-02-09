@@ -121,7 +121,7 @@ export class Player extends Component implements IPlayer {
             (touchPos: Vec2) => {
                 this.moving(touchPos);
             },
-            this
+            this,
         );
         EventManager.Instance.on(
             EVENT_ENUM.PLAYER_AUTO_ATTACK,
@@ -130,7 +130,7 @@ export class Player extends Component implements IPlayer {
                 this.autoAttack(enemy);
 
                 EventManager.Instance.emit(EVENT_ENUM.ENEMY_AUTO_ATTACK, this);
-            }
+            },
         );
         EventManager.Instance.on(EVENT_ENUM.PLAYER_ATTACK_STOP, () => {
             this.stopAutoAttack();
@@ -147,7 +147,7 @@ export class Player extends Component implements IPlayer {
                 } else {
                     // console.log("no attack with distance", dis);
                 }
-            }
+            },
         );
     }
 
@@ -198,7 +198,7 @@ export class Player extends Component implements IPlayer {
 
         const playerPos = new Vec2(
             this.node.worldPosition.x,
-            this.node.worldPosition.y
+            this.node.worldPosition.y,
         );
         const distance = Vec2.distance(playerPos, targetPos);
         const time = distance / this.speed;
@@ -239,7 +239,7 @@ export class Player extends Component implements IPlayer {
             DataManager.Instance.playerAutoAttackTarget &&
             Vec3.distance(
                 this.node.worldPosition,
-                DataManager.Instance.playerAutoAttackTarget.node.worldPosition
+                DataManager.Instance.playerAutoAttackTarget.node.worldPosition,
             ) > this.attackRadius
         ) {
             return;
@@ -288,7 +288,7 @@ export class Player extends Component implements IPlayer {
     showDamage(num: number): void {
         EffectManager.Instance.creatDamageNumPrefabAt(
             this.node.worldPosition,
-            num
+            num,
         );
     }
 
