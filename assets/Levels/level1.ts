@@ -1,4 +1,3 @@
-import { Item } from "db://assets/script/Inventory/Item";
 import { ILevel } from ".";
 import {
     EQUIPMENT_RANK,

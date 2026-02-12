@@ -19,6 +19,7 @@ import { Card, CardEvent } from "db://assets/script/Card/Card";
 import EventManager from "db://assets/RunTime/EventManager";
 import { AudioMgr } from "db://assets/RunTime/AudioManager";
 import { EDITOR } from "cc/env";
+import { CellManager } from "db://assets/script/Cell/CellManager";
 const { ccclass, property } = _decorator;
 
 @ccclass("CardManager")
@@ -31,6 +32,14 @@ export class CardManager extends Component {
 
     @property(CCInteger)
     levelIndex: number = 1;
+
+    @property(CellManager)
+    cellManager: CellManager = null;
+
+    @property([Card])
+    level2_cards: Card[] = [];
+    @property([Card])
+    final_cards: Card[] = [];
 
     level: ILevel;
 
@@ -105,11 +114,11 @@ export class CardManager extends Component {
     adaptPos() {
         const { boardRowCount, boardColCount } = DataManager.Instance;
 
-        const disX = (DataManager.CELL_X_OFFSET * (boardColCount - 1)) / 2;
+        const disX = (DataManager.CELL_X_OFFSET * boardColCount) / 2;
         const disY =
             (DataManager.CELL_Y_OFFSET * (boardRowCount - 1)) / 2 - 360;
 
-        this.node.setPosition(-disX, disY);
+        this.node.setPosition(-357, 366);
     }
 
     createCardBy(cardsInfo: ICard) {
@@ -182,7 +191,7 @@ export class CardManager extends Component {
                     this.cardLevelUp(card);
                     AudioMgr.inst.playOneShot("merge", 0.5);
                 } else if (processInfo.action === "move") {
-                    card.arriveAt(
+                    card.arriveByIndex(
                         processInfo.targetPosition[0],
                         processInfo.targetPosition[1],
                         0.0,
@@ -233,12 +242,58 @@ export class CardManager extends Component {
         });
     }
 
+    level2_mergeIndex: number = 0;
+    level3_mergeIndex: number = 0;
+
     mergeCards() {
-        const map = DataManager.Instance.maxCardsPerType;
-        map.forEach((value, key) => {
-            const newCard = this.mergeCardsByType(key);
-            console.warn("newCard:", newCard);
+        // const map = DataManager.Instance.maxCardsPerType;
+        // let mergeCount = 0;
+        // map.forEach((value, key) => {
+        //     const newCard = this.mergeCardsByType(key);
+        //     console.warn("newCard:", newCard);
+        //     if (++mergeCount > 2) return;
+        // });
+
+        let mergeCount = 0; // 合成计数器，初始化为0
+
+        DataManager.Instance.cards.forEach((card_row, index) => {
+            card_row.forEach((card) => {
+                const targetNode = this.findCloseNodeToMergeIn(
+                    card,
+                    this.level2_cards.slice(
+                        this.level2_mergeIndex,
+                        this.level2_mergeIndex + 2,
+                    ),
+                );
+
+                if (targetNode != null) {
+                    this.removeCard(card, false);
+                    card.arriveAt(targetNode.worldPosition, 0.3, () => {
+                        card.remove();
+                        targetNode.active = true;
+                    });
+                }
+            });
         });
+
+        this.level2_cards.forEach((card) => {
+            if (card?.node?.active == true) {
+                const targetNode = this.findCloseNodeToMergeIn(
+                    card,
+                    this.final_cards,
+                );
+
+                if (targetNode != null) {
+                    this.removeCard(card, false);
+                    card.arriveAt(targetNode.worldPosition, 0.3, () => {
+                        card.remove();
+                        targetNode.active = true;
+                    });
+                }
+            }
+        });
+
+        this.level2_mergeIndex += 2;
     }
 
     mergeCardsByType(cardType: CARD_TYPE): Card | null {
@@ -258,7 +313,7 @@ export class CardManager extends Component {
         console.warn("mergeCards:", cards);
         for (let i = 0; i < cards.length; i++) {
             this.removeCard(cards[i], false);
-            cards[i].arriveAt(row, col, 0.3, () => {
+            cards[i].arriveByIndex(row, col, 0.3, () => {
                 // this.removeCard(cards[i]);
                 cards[i].remove();
             });
@@ -280,16 +335,41 @@ export class CardManager extends Component {
         const cardFaceSrc = src;
         const cardNode = instantiate(this.cardPrefab);
         const card = cardNode.getComponent(Card);
+        card.init(src, nextType, 0.0);
         card.cardType = cardFaceSrc;
         card.nextLevelCardType = nextType;
         card.updateLevel();
         const sprite = card.sprite;
-        sprite.spriteFrame = this.cardSpriteFrame.find(
-            (item) => item.name === cardFaceSrc,
+        // 随机选取一个 SpriteFrame
+        const randomIndex = Math.floor(
+            Math.random() * this.cardSpriteFrame.length,
         );
+        sprite.spriteFrame = this.cardSpriteFrame[randomIndex];
 
         this.node.addChild(cardNode);
 
         return card;
+    }
+
+    findCloseNodeToMergeIn(card: Card, cards: Card[]): Node | null {
+        let targetNode: Node | null = null;
+        let distance = 999999;
+        cards.forEach((level2_card) => {
+            if (
+                !level2_card?.node?.active &&
+                level2_card?.cardType == card?.nextLevelCardType
+            ) {
+                let dist = Vec3.distance(
+                    card?.node?.worldPosition,
+                    level2_card?.node?.worldPosition,
+                );
+                if (dist < distance) {
+                    distance = dist;
+                    targetNode = level2_card?.node;
+                }
+            }
+        });
+
+        return targetNode;
     }
 }

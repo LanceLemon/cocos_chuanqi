@@ -55,18 +55,11 @@ export class Equipment extends Component implements IEquipment {
         itemName: string,
         description: string,
         price: number,
-        image: SpriteFrame,
         type?: EQUIPMENT_TYPE | ITEM_TYPE | null,
-        rank?: EQUIPMENT_RANK | null
     ) {
         this.itemName = itemName;
         this.description = description;
         this.price = price;
-        this.image = image;
         type && (this.type = type);
-        rank && (this.equipmentRank = rank);
-
-        this._sprite = this.getComponent(Sprite);
-        this._sprite.spriteFrame = image;
     }
 }

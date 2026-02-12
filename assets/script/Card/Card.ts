@@ -18,10 +18,12 @@ import {
     instantiate,
 } from "cc";
 import { EDITOR } from "cc/env";
-import { CARD_TYPE, EVENT_ENUM } from "db://assets/Enums";
+import { CARD_TYPE, EQUIPMENT_TYPE, EVENT_ENUM } from "db://assets/Enums";
 import { AudioMgr } from "db://assets/RunTime/AudioManager";
 import DataManager from "db://assets/RunTime/DataManager";
 import EventManager from "db://assets/RunTime/EventManager";
+import InventoryManager from "db://assets/RunTime/InventoryManager";
+import { Equipment } from "db://assets/script/Inventory/Equipment";
 const { ccclass, property } = _decorator;
 
 export class CardEvent extends Event {
@@ -33,7 +35,7 @@ export class CardEvent extends Event {
 }
 
 @ccclass("Card")
-export class Card extends Component {
+export class Card extends Equipment {
     @property({ type: Enum(CARD_TYPE) })
     cardType: CARD_TYPE = CARD_TYPE.FLOWER_1_1;
 
@@ -63,27 +65,40 @@ export class Card extends Component {
     @property(Node)
     slotlight: Node = null;
 
+    @property(Node)
+    targetEquipSlot: Node = null;
+
     static MoveSpeed = 600;
     static scale_bigger = new Vec3(1.2, 1.2, 1.2);
     static scale_smaller = new Vec3(0.9, 0.9, 0.9);
+
+    curScale = new Vec3(1, 1, 1);
+    deltaScale = new Vec3(0.21, 0.21, 0);
 
     protected onLoad(): void {
         this.sprite.customMaterial = null;
     }
     start() {
-        this.node.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
         // this.node.on(Node.EventType.TOUCH_END, this.onTouchEnd, this);
     }
 
     protected onEnable(): void {
         // 生成动画
         this.playAppear();
+
+        if (this.level == 3) {
+            this.node.on(Node.EventType.TOUCH_START, this.onTouchStart, this);
+        }
     }
 
     playAppear() {
-        this.node.setScale(Vec3.ZERO);
         tween(this.node)
-            .to(0.5, { scale: Vec3.ONE }, { easing: "backOut" })
+            .by(0.25, { scale: this.curScale }, { easing: "backOut" })
+            .by(
+                0.25,
+                { scale: this.curScale.clone().negative() },
+                { easing: "backOut" },
+            )
             .start();
     }
 
@@ -106,18 +121,21 @@ export class Card extends Component {
             .to(0.05, { scale: Vec3.ONE }, { easing: "smooth" })
             .start();
 
-        const touchPos = event.getUILocation();
-        EventManager.Instance.emit(EVENT_ENUM.TOUCH, touchPos);
         AudioMgr.inst.playOneShot("dianji");
+
+        InventoryManager.Instance.AddEquipment(this);
+
         tween(this.node)
             .to(
                 0.5,
-                { worldPosition: new Vec3(1200, 1600, 0) },
+                { worldPosition: this.targetEquipSlot.worldPosition },
                 { easing: "smooth" },
             )
+            .call(() => {
+                this.targetEquipSlot.active = true;
+                this.node.destroy();
+            })
             .start();
-
-        console.log("onTouchStart", this.node.worldPosition);
     }
 
     selectedEffect(isSelected: boolean = true) {
@@ -153,16 +171,16 @@ export class Card extends Component {
             Row >= DataManager.Instance.boardRowCount ||
             Row < 0
         ) {
-            this.arriveAt(row, col);
+            this.arriveByIndex(row, col);
         } else {
             const targetCard = DataManager.Instance.cards[Row][Col];
             if (targetCard === null) {
                 DataManager.Instance.removeCard(this);
                 DataManager.Instance.cards[Row][Col] = this;
-                this.arriveAt(Row, Col);
+                this.arriveByIndex(Row, Col);
                 if (EDITOR) console.warn("占据空位");
             } else if (targetCard === this) {
-                this.arriveAt(row, col);
+                this.arriveByIndex(row, col);
             } else if (targetCard.cardType !== this.cardType) {
                 this.swapWith(targetCard);
             } else if (targetCard.cardType === this.cardType) {
@@ -178,7 +196,7 @@ export class Card extends Component {
         EventManager.Instance.emit(EVENT_ENUM.TOUCH, touchPos);
     }
 
-    arriveAt(
+    arriveByIndex(
         row: number,
         col: number,
         duration?: number,
@@ -221,6 +239,33 @@ export class Card extends Component {
 
         if (EDITOR) console.log("arriveAt", [row, col]);
     }
+    arriveAt(worldPosition: Vec3, duration?: number, callback?: () => void) {
+        let _duration = 0;
+        if (duration) _duration = duration;
+        else
+            _duration =
+                Vec3.distance(this.node.worldPosition, worldPosition) /
+                Card.MoveSpeed;
+
+        tween(this.node)
+            .call(() => {
+                // 将当前节点显示在最上层
+                this.node.setSiblingIndex(999);
+                this.node.pauseSystemEvents(true);
+            })
+            .to(
+                _duration,
+                {
+                    worldPosition: worldPosition,
+                },
+                { easing: "quadInOut" },
+            )
+            .call(() => {
+                this.node.resumeSystemEvents(true);
+                callback && callback();
+            })
+            .start();
+    }
 
     swapWith(targetCard: Card) {
         this.node.dispatchEvent(new Event(EVENT_ENUM.STOP_GUIDE, true));
@@ -235,29 +280,22 @@ export class Card extends Component {
         DataManager.Instance.cards[row][col] = targetCard;
         DataManager.Instance.cards[targetRow][targetCol] = this;
 
-        this.arriveAt(targetRow, targetCol);
-        targetCard.arriveAt(row, col);
+        this.arriveByIndex(targetRow, targetCol);
+        targetCard.arriveByIndex(row, col);
     }
 
     updateLevel() {
         switch (this.cardType) {
             case CARD_TYPE.FLOWER_1_1:
-            case CARD_TYPE.FLOWER_2_1:
             case CARD_TYPE.FLOWER_3_1:
-            case CARD_TYPE.FLOWER_4_1:
             case CARD_TYPE.FLOWER_5_1:
             case CARD_TYPE.FLOWER_6_1:
             case CARD_TYPE.FLOWER_7_1:
             case CARD_TYPE.FLOWER_1_2:
-            case CARD_TYPE.FLOWER_2_2:
-            case CARD_TYPE.FLOWER_3_2:
-            case CARD_TYPE.FLOWER_4_2:
             case CARD_TYPE.FLOWER_5_2:
             case CARD_TYPE.FLOWER_6_2:
             case CARD_TYPE.FLOWER_7_2:
             case CARD_TYPE.FLOWER_6_2:
-            case CARD_TYPE.FLOWER_1_3:
-            case CARD_TYPE.FLOWER_2_3:
             case CARD_TYPE.FLOWER_3_3:
             case CARD_TYPE.FLOWER_4_3:
             case CARD_TYPE.FLOWER_5_3:
@@ -265,31 +303,30 @@ export class Card extends Component {
             case CARD_TYPE.FLOWER_7_3:
                 this.level = 1;
                 this.MaxMark.active = false;
-                if (this.slotlight) this.slotlight.destroy();
-                this.slotlight = instantiate(this.slotlight_1);
-                this.node.addChild(this.slotlight);
+                const t = Math.random() * 100 < 10;
+                if (t) this.updateSlotLight(this.slotlight_1);
                 break;
-            case CARD_TYPE.SECOND_FLOWER_1:
-            case CARD_TYPE.SECOND_FLOWER_2:
-            case CARD_TYPE.SECOND_FLOWER_3:
-            case CARD_TYPE.SECOND_FLOWER_4:
-            case CARD_TYPE.SECOND_FLOWER_5:
-            case CARD_TYPE.SECOND_FLOWER_6:
-            case CARD_TYPE.SECOND_FLOWER_7:
-            case CARD_TYPE.SECOND_FLOWER_8:
+            case CARD_TYPE.WINGS_2_1:
+            case CARD_TYPE.WEAPON_2_1:
+            case CARD_TYPE.SUIT_2_1:
+            case CARD_TYPE.HANDS_2_1:
+            case CARD_TYPE.HEAD_2_1:
                 this.level = 2;
-                this.sprite.color = Color.YELLOW;
-                if (this.slotlight) this.slotlight.destroy();
-                this.slotlight = instantiate(this.slotlight_2);
-                this.node.addChild(this.slotlight);
+                this.updateSlotLight(this.slotlight_2);
+                this.curScale.set(2, 2, 1);
+                this.playAppear();
+
                 break;
 
-            case CARD_TYPE.THIRD_FLOWER_1:
+            case CARD_TYPE.WEAPON_3_1:
+            case CARD_TYPE.HANDS_3_1:
+            case CARD_TYPE.HEAD_3_1:
+            case CARD_TYPE.SUIT_3_1:
+            case CARD_TYPE.WINGS_3_1:
                 this.level = 3;
-                this.sprite.color = Color.RED;
-                if (this.slotlight) this.slotlight.destroy();
-                this.slotlight = instantiate(this.slotlight_3);
-                this.node.addChild(this.slotlight);
+                this.updateSlotLight(this.slotlight_3);
+                this.curScale.set(3, 3, 1);
+                this.playAppear();
 
                 DataManager.Instance.guideCards.push(this);
 
@@ -300,6 +337,15 @@ export class Card extends Component {
                 }, 0);
                 break;
         }
+    }
+
+    private updateSlotLight(slotlight: Prefab) {
+        if (this.slotlight) this.slotlight.destroy();
+        this.slotlight = instantiate(slotlight);
+
+        if (slotlight === this.slotlight_1) this.slotlight.setScale(1, 1);
+        if (slotlight === this.slotlight_2) this.slotlight.setScale(0.6, 0.55);
+        this.node.addChild(this.slotlight);
     }
 
     levelUp(spriteFrame?: SpriteFrame) {

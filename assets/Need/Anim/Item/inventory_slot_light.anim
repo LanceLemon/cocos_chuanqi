@@ -72,35 +72,35 @@
     ],
     "_values": [
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@63b96",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@b9022",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@69644",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@18aaa",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@9817b",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@8aea5",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@2ebba",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@e4d32",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@717aa",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@b245e",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@5e481",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@cf989",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@2e995",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@da675",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e283b7aa-339a-44fa-9a61-73a1aab1c7a1@a1816",
+        "__uuid__": "573d39de-875e-4a3d-b006-4ef7a3360ce6@5902b",
         "__expectedType__": "cc.SpriteFrame"
       }
     ]

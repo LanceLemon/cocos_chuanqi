@@ -30,14 +30,15 @@ import DataManager from "db://assets/RunTime/DataManager";
 import EventManager from "db://assets/RunTime/EventManager";
 import EffectManager from "db://assets/RunTime/EffectManager";
 import { AudioMgr } from "db://assets/RunTime/AudioManager";
+import { Card } from "db://assets/script/Card/Card";
+
+export interface IInventoryItem {}
 
 export default class InventoryManager extends Singleton {
     static get Instance() {
         return super.GetInstance<InventoryManager>();
     }
 
-    itemFrames: SpriteFrame[] = [];
-    slotLights: Prefab[] = [];
     suitReadyToEquip: Equipment;
     suitEquiped: Equipment;
     suitTakenOff: Equipment;
@@ -55,10 +56,8 @@ export default class InventoryManager extends Singleton {
     async init() {
         //隐藏界面
         DataManager.Instance.EquipmentNode.active = true;
-        DataManager.Instance.InventoryNode.active = false;
+        DataManager.Instance.InventoryNode.active = true;
         DataManager.Instance.DropItemsLayer.active = false;
-        DataManager.Instance.BoxButton.active = false;
-        DataManager.Instance.DressUpNow.active = false;
 
         EventManager.Instance.on(EVENT_ENUM.PLAYER_GET_BOX, () => {
             DataManager.Instance.BoxButton.active = true;
@@ -74,58 +73,48 @@ export default class InventoryManager extends Singleton {
             this.InventoryEquipmentDict.set(equipment, inventoryEquipment);
             this.invetoryEquipments.push(inventoryEquipment);
         }
-        if (equipment.type === EQUIPMENT_TYPE.SUIT) {
-            console.log("New Suit");
-            this.AlertSuitEquip(equipment);
+
+        if (this.InventoryEquipmentDict.size >= 5) {
+            EventManager.Instance.emit(EVENT_ENUM.EQUIPED_TO_TEETH);
         }
     }
 
-    private AlertSuitEquip(equipment: Equipment) {
-        switch (equipment.equipmentRank) {
-            case EQUIPMENT_RANK.EPIC:
-            case EQUIPMENT_RANK.LEGENDARY:
-            case EQUIPMENT_RANK.RARE:
-                //清除要穿的套装
-                if (this.suitReadyToEquip) this.suitEquipCancel();
-                //填充套装图标,提示穿戴
-                const icon = instantiate(equipment.node);
-                icon.setParent(
-                    DataManager.Instance.DressUpNow.getChildByName("Icon"),
-                );
-                icon.setPosition(-1, 1.7);
-                icon.children[0].scale = new Vec3(0.85, 0.85, 0.85);
-                DataManager.Instance.DressUpNow.active = true;
-                this.suitReadyToEquip = equipment;
+    // // 改写为泛型方法
+    // AddItem<T extends IInventoryItem>(item: T): void {
+    //     // 判断是否是 Equipment 类型
+    //     if (item instanceof Equipment) {
+    //         if (this.InventoryEquipmentDict.has(item)) {
+    //             this.InventoryEquipmentDict.get(item).stackSize++;
+    //         } else {
+    //             let inventoryEquipment = new InventoryEquipment(item);
+    //             this.InventoryEquipmentDict.set(item, inventoryEquipment);
+    //             this.invetoryEquipments.push(inventoryEquipment);
+    //         }
 
-                DataManager.Instance.DressUpNow.getChildByName(
-                    "RichText",
-                ).getComponent(RichText).string =
-                    `<outline color=black width=2><color=#0cda2eff>${equipment.itemName}</color></outline>`;
-                //监听按钮点击
-                DataManager.Instance.DressUpConfirm.node.on(
-                    Button.EventType.CLICK,
-                    () => {
-                        if (
-                            this.suitReadyToEquip?.itemName === ITEM_NAME.suit_4
-                        )
-                            InventoryManager.Instance.CloseInventory();
-                        this.EquipEquipment(this.suitReadyToEquip);
-                        this.suitEquipCancel();
-                        AudioMgr.inst.playOneShot("Audio/yifushengyin");
-                        EventManager.Instance.emit(EVENT_ENUM.STOP_GUIDE);
-                    },
-                    this,
-                );
-                EventManager.Instance.emit(EVENT_ENUM.RESUME_GUIDE);
+    //         // 如果是套装类型，触发套装提示
+    //         if (item.type === EQUIPMENT_TYPE.SUIT) {
+    //             console.log("New Suit");
+    //             this.AlertSuitEquip(item);
+    //         }
+    //     }
+    //     // 判断是否是 Card 类型
+    //     else if (item instanceof Card) {
+    //         // 假设 Card 也有类似的库存管理需求
+    //         if (this.InventoryItemDict.has(item)) {
+    //             this.InventoryItemDict.get(item).stackSize++;
+    //         } else {
+    //             let inventoryItem = new InventoryItem(item); // 假设有 InventoryItem 类处理 Card
+    //             this.InventoryItemDict.set(item, inventoryItem);
+    //             this.invetoryItems.push(inventoryItem);
+    //         }
 
-                console.log("Want to dress " + this.suitReadyToEquip.node.name);
-                break;
-
-            default:
-                this.suitEquipCancel();
-                break;
-        }
-    }
+    //         console.log("Added Card to inventory:", item.itemName);
+    //     }
+    //     // 其他类型默认不处理
+    //     else {
+    //         console.warn("Unsupported item type:", item);
+    //     }
+    // }
 
     RemoveEquipment(equipment: Equipment) {
         if (this.InventoryEquipmentDict.has(equipment)) {
